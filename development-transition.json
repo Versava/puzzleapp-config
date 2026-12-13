@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "authorizedOn": "2026-12-13",
-  "reason": "On 2026-12-13 Parry approved this one-time exception to extend daily coverage through 2030-12-31. Shipped 1.0.0 (58) and 1.1.0 (9) bundle revision 10 (local-v8, daily-mix-v2, minimum build 29) but read this public URL, and accept only a schedule that keeps every bundled assignment. Revision 11 therefore maps 0001-01-01 to 2026-12-31 to local-v8/build 29, matching those builds, and extends it to 2030. Only expired TestFlight builds 10-28 used revision 6 (local-v4), which stays retained as internal/manifest-v4.json for v4 reward proofs. This exact transition does not authorize any later rewrite.",
+  "reason": "On 2026-12-13 Parry approved this one-time exception to extend daily coverage with no practical end date (9999-12-31, the largest date clients accept). Shipped 1.0.0 (58) and 1.1.0 (9) bundle revision 10 (local-v8, daily-mix-v2, minimum build 29) but read this public URL, and accept only a schedule that keeps every bundled assignment. Revision 11 therefore maps 0001-01-01 to 2026-12-31 to local-v8/build 29, matching those builds, and extends it to 9999-12-31. Only expired TestFlight builds 10-28 used revision 6 (local-v4), which stays retained as internal/manifest-v4.json for v4 reward proofs. This exact transition does not authorize any later rewrite.",
   "from": "0001-01-01",
   "through": "2026-12-31",
   "previousManifestSha256": [
@@ -12,16 +12,16 @@
     "ac7e8023c0b82733916adba91cde4f4ccf3fcfc7520f9b044d527426cd959aef",
     "d7fbe77d2a6e10eded4399435cec4df0eb5bef4ec109a2febfcb78049d460199"
   ],
-  "replacementManifestSha256": "16ee1c6834e971a68dcd1eae1bdbf8dd9d8553735eba29aaad2c3fa7983d73a0",
+  "replacementManifestSha256": "63c4229f64ff633ea2f979e05caadaa6dfd257a7e299777e162fc34de39af913",
   "replacementManifest": {
     "schemaVersion": 1,
     "revision": 11,
     "datePolicy": "device-local",
-    "validThrough": "2030-12-31",
+    "validThrough": "9999-12-31",
     "windows": [
       {
         "from": "0001-01-01",
-        "through": "2030-12-31",
+        "through": "9999-12-31",
         "edition": "local-v8",
         "minBuild": {
           "ios": 29,
@@ -40,7 +40,7 @@
     "selections": [
       {
         "from": "0001-01-01",
-        "through": "2030-12-31",
+        "through": "9999-12-31",
         "edition": "daily-mix-v2",
         "minBuild": {
           "ios": 29,

@@ -37,16 +37,16 @@ class InternalConfigurationTests(unittest.TestCase):
         public = load_manifest(ROOT / "manifest.json")
         internal = load_manifest(ROOT / "internal/manifest.json")
         # Revision 11 keeps the bundled revision-10 local-v8 mapping that every
-        # shipped 1.0.x/1.1.0 build compares against, and extends it to 2030.
+        # shipped 1.0.x/1.1.0 build compares against, and extends it to 9999-12-31, the largest date clients accept.
         self.assertEqual(public, internal)
         self.assertEqual(public["revision"], 11)
-        self.assertEqual(public["validThrough"], "2030-12-31")
+        self.assertEqual(public["validThrough"], "9999-12-31")
         self.assertEqual(internal["windows"], [{
-            "from": "0001-01-01", "through": "2030-12-31",
+            "from": "0001-01-01", "through": "9999-12-31",
             "edition": "local-v8", "minBuild": {"ios": 29, "android": 29},
         }])
         self.assertEqual(internal["selections"], [{
-            "from": "0001-01-01", "through": "2030-12-31",
+            "from": "0001-01-01", "through": "9999-12-31",
             "edition": "daily-mix-v2", "minBuild": {"ios": 29, "android": 29},
         }])
         retained_v4 = load_manifest(ROOT / "internal/manifest-v4.json")
