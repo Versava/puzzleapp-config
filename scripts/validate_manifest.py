@@ -45,7 +45,7 @@ def validate(value):
         keys(window, ("from", "through", "edition", "minBuild"))
         start, through = day(window["from"]), day(window["through"])
         require(start <= through, "Reversed date window")
-        require(previous is None or start == previous + timedelta(days=1), "Windows must be ordered and contiguous")
+        require(previous is None or (previous < date.max and start == previous + timedelta(days=1)), "Windows must be ordered and contiguous")
         require(isinstance(window["edition"], str) and re.fullmatch(r"[a-z][a-z0-9-]{0,63}", window["edition"]), "Invalid edition")
         keys(window["minBuild"], ("ios", "android"))
         for build in window["minBuild"].values():

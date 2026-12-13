@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "authorizedOn": "2026-10-01",
-  "reason": "Owner explicitly authorized resetting the historical archive for Beta while adding Number Trail and Light Up. Reset all dated assignments to local-v4 with daily-mix-v2 and minimum build 10. Account balances and permanent day unlocks stay; already-issued reward questions remain immutable for queued proofs. This exact Beta reset does not authorize future rewrites or legal-edition changes.",
+  "authorizedOn": "2026-12-13",
+  "reason": "On 2026-12-13 Parry approved this one-time exception to extend daily coverage with no practical end date (9999-12-31, the largest date clients accept). Shipped 1.0.0 (58) and 1.1.0 (9) bundle revision 10 (local-v8, daily-mix-v2, minimum build 29) but read this public URL, and accept only a schedule that keeps every bundled assignment. Revision 11 therefore maps 0001-01-01 to 2026-12-31 to local-v8/build 29, matching those builds, and extends it to 9999-12-31. Only expired TestFlight builds 10-28 used revision 6 (local-v4), which stays retained as internal/manifest-v4.json for v4 reward proofs. This exact transition does not authorize any later rewrite.",
   "from": "0001-01-01",
   "through": "2026-12-31",
   "previousManifestSha256": [
@@ -9,22 +9,23 @@
     "4ed8d2c1da5cd9231010b9eb02ef6e33ff4942a2500e3144f96210a77bf9c739",
     "e1379dbf1f0efd1dbeaa3d5800f679153568c64431d6aef8bcc20fc2b10a1e93",
     "ff5a9ba1bf06de1014e2476b1f5a95af8eba9538dda8073c15079d4f7a93ab1e",
-    "ac7e8023c0b82733916adba91cde4f4ccf3fcfc7520f9b044d527426cd959aef"
+    "ac7e8023c0b82733916adba91cde4f4ccf3fcfc7520f9b044d527426cd959aef",
+    "d7fbe77d2a6e10eded4399435cec4df0eb5bef4ec109a2febfcb78049d460199"
   ],
-  "replacementManifestSha256": "d7fbe77d2a6e10eded4399435cec4df0eb5bef4ec109a2febfcb78049d460199",
+  "replacementManifestSha256": "63c4229f64ff633ea2f979e05caadaa6dfd257a7e299777e162fc34de39af913",
   "replacementManifest": {
     "schemaVersion": 1,
-    "revision": 6,
+    "revision": 11,
     "datePolicy": "device-local",
-    "validThrough": "2026-12-31",
+    "validThrough": "9999-12-31",
     "windows": [
       {
         "from": "0001-01-01",
-        "through": "2026-12-31",
-        "edition": "local-v4",
+        "through": "9999-12-31",
+        "edition": "local-v8",
         "minBuild": {
-          "ios": 10,
-          "android": 10
+          "ios": 29,
+          "android": 29
         }
       }
     ],
@@ -39,11 +40,11 @@
     "selections": [
       {
         "from": "0001-01-01",
-        "through": "2026-12-31",
+        "through": "9999-12-31",
         "edition": "daily-mix-v2",
         "minBuild": {
-          "ios": 10,
-          "android": 10
+          "ios": 29,
+          "android": 29
         }
       }
     ]

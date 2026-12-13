@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 load(ROOT / "manifest.json")
 load_client_release(ROOT / "client-release.json")
 load(ROOT / "internal/manifest.json")
+load(ROOT / "internal/manifest-v4.json")
 load(ROOT / "internal/manifest-v5.json")
 load(ROOT / "internal/manifest-v6.json")
 load(ROOT / "internal/manifest-v7.json")
@@ -36,7 +37,7 @@ for name in ("manifest.json", "manifest.schema.json", "legal-info.schema.json", 
 if app_ads is not None:
     (OUTPUT / "app-ads.txt").write_bytes(app_ads)
 (OUTPUT / "internal").mkdir()
-for name in ("manifest.json", "manifest-v5.json", "manifest-v6.json", "manifest-v7.json", "client-release.json", "client-support.json"):
+for name in ("manifest.json", "manifest-v4.json", "manifest-v5.json", "manifest-v6.json", "manifest-v7.json", "client-release.json", "client-support.json"):
     shutil.copyfile(ROOT / "internal" / name, OUTPUT / "internal" / name)
 if release_index is not None:
     (OUTPUT / "releases").mkdir()
