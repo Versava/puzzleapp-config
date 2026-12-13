@@ -24,7 +24,8 @@ class DevelopmentTransitionTests(unittest.TestCase):
             validate_extension(self.previous, self.current)
         validate_publication(self.previous, self.current, self.ack)
         self.assertIn(manifest_hash(self.previous), self.ack["previousManifestSha256"])
-        self.assertEqual(self.current["windows"][0]["edition"], "local-v4")
+        self.assertEqual(self.current["windows"][0]["edition"], "local-v8")
+        self.assertEqual(self.current["validThrough"], "2030-12-31")
         self.assertEqual(len(self.current["windows"]), 1)
 
     def test_unknown_source_or_changed_target_cannot_use_acknowledgement(self):
@@ -34,7 +35,7 @@ class DevelopmentTransitionTests(unittest.TestCase):
             validate_publication(source, self.current, self.ack)
         for field in ("edition", "minBuild"):
             target = copy.deepcopy(self.current)
-            target["windows"][-1][field] = "local-v5" if field == "edition" else {"ios": 11, "android": 10}
+            target["windows"][-1][field] = "local-v5" if field == "edition" else {"ios": 30, "android": 29}
             with self.assertRaises(ValueError):
                 validate_publication(self.previous, target, self.ack)
 
@@ -47,10 +48,10 @@ class DevelopmentTransitionTests(unittest.TestCase):
     def test_later_extension_works_but_cannot_rewrite_the_acknowledged_release(self):
         extension = copy.deepcopy(self.current)
         extension["revision"] = self.current['revision'] + 1
-        extension["validThrough"] = "2027-01-01"
-        extension["windows"].append({"from": "2027-01-01", "through": "2027-01-01", "edition": "local-v5", "minBuild": {"ios": 11, "android": 11}})
+        extension["validThrough"] = "2031-01-01"
+        extension["windows"].append({"from": "2031-01-01", "through": "2031-01-01", "edition": "local-v5", "minBuild": {"ios": 11, "android": 11}})
         validate_publication(self.previous, extension, self.ack)
-        extension["windows"][0]["edition"] = "local-v5"
+        extension["windows"][0]["edition"] = "local-v4"
         with self.assertRaises(ValueError):
             validate_publication(self.previous, extension, self.ack)
 

@@ -663,7 +663,7 @@ class LegalSiteTests(unittest.TestCase):
         expected = {
             "manifest.json", "manifest.schema.json", "legal-info.schema.json", "client-release.json", "client-support.json", "index.html", "404.html",
             "_headers", "styles.css", "brand.svg", "legal/current.json",
-            "internal/manifest.json", "internal/manifest-v5.json", "internal/manifest-v6.json", "internal/manifest-v7.json", "internal/client-release.json", "internal/client-support.json",
+            "internal/manifest.json", "internal/manifest-v4.json", "internal/manifest-v5.json", "internal/manifest-v6.json", "internal/manifest-v7.json", "internal/client-release.json", "internal/client-support.json",
             "alpha/terms/index.html", "alpha/privacy/index.html",
             "beta/index.html", "beta/terms/index.html", "beta/privacy/index.html",
             "terms/index.html", "privacy/index.html", "support/index.html", "legal/index.html", "versions/index.html",
