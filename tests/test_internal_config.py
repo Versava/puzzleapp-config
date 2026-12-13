@@ -36,11 +36,18 @@ class InternalConfigurationTests(unittest.TestCase):
     def test_published_generator_channels_retain_their_frozen_contracts(self):
         public = load_manifest(ROOT / "manifest.json")
         internal = load_manifest(ROOT / "internal/manifest.json")
+        # The public root schedule is never rewritten (revision 6, local-v4).
         self.assertEqual(public["revision"], 6)
         self.assertEqual(public["windows"][0]["edition"], "local-v4")
+        # Internal revision 11 extends revision 10 unchanged to 2030.
+        self.assertEqual(internal["validThrough"], "2030-12-31")
         self.assertEqual(internal["windows"], [{
-            "from": "0001-01-01", "through": "2026-12-31",
+            "from": "0001-01-01", "through": "2030-12-31",
             "edition": "local-v8", "minBuild": {"ios": 29, "android": 29},
+        }])
+        self.assertEqual(internal["selections"], [{
+            "from": "0001-01-01", "through": "2030-12-31",
+            "edition": "daily-mix-v2", "minBuild": {"ios": 29, "android": 29},
         }])
         self.assertEqual(internal["selections"][0]["edition"], "daily-mix-v2")
         retained = load_manifest(ROOT / "internal/manifest-v5.json")
@@ -51,7 +58,7 @@ class InternalConfigurationTests(unittest.TestCase):
         self.assertEqual(retained_v6["revision"], 8)
         self.assertEqual(retained_v6["windows"][0]["edition"], "local-v6")
         self.assertEqual(retained_v6["windows"][0]["minBuild"]["ios"], 13)
-        self.assertEqual(internal["revision"], 10)
+        self.assertEqual(internal["revision"], 11)
         retained_v7 = load_manifest(ROOT / "internal/manifest-v7.json")
         self.assertEqual(retained_v7["revision"], 9)
         self.assertEqual(retained_v7["windows"][0]["edition"], "local-v7")

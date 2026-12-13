@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "revision": 10,
+  "revision": 11,
   "datePolicy": "device-local",
-  "validThrough": "2026-12-31",
+  "validThrough": "2030-12-31",
   "windows": [
     {
       "from": "0001-01-01",
-      "through": "2026-12-31",
+      "through": "2030-12-31",
       "edition": "local-v8",
       "minBuild": {
         "ios": 29,
@@ -25,7 +25,7 @@
   "selections": [
     {
       "from": "0001-01-01",
-      "through": "2026-12-31",
+      "through": "2030-12-31",
       "edition": "daily-mix-v2",
       "minBuild": {
         "ios": 29,
