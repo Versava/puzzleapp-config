@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from check_release import check_release
 from legal_site import FILES, MAX_LEGAL_INFO_BYTES, MAX_LEGAL_SOURCE_BYTES, load_editions, load_reader_drafts, render_document, render_legal_info
 from validate_client_release import load as load_client_release
+from validate_client_support import load as load_client_support
 
 
 class Page(HTMLParser):
@@ -1087,6 +1088,7 @@ class LegalSiteTests(unittest.TestCase):
     def test_all_internal_routes_assets_and_section_links_resolve_without_scripts(self):
         output = self.build()
         update_urls = {load_client_release(self.root / source)["ios"]["updateUrl"] for source in ("client-release.json", "internal/client-release.json")}
+        update_urls.add(load_client_support(self.root / "client-support.json")["ios"]["updateUrl"])
         for path in output.rglob("*.html"):
             page = Page(path.read_text())
             with self.subTest(page=path.relative_to(output)):

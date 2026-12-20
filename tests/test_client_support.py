@@ -18,7 +18,7 @@ class ClientSupportTest(unittest.TestCase):
 
     def staged(self):
         value = copy.deepcopy(self.policy)
-        value["ios"].update(latestBuild=40, minimumBuild=36, blockedRanges=[self.range()])
+        value["ios"].update(latestVersion="0.1.0", minimumVersion="0.1.0", latestBuild=40, minimumBuild=36, blockedRanges=[self.range()])
         return value
 
     def test_published_channels_are_separate_and_valid(self):

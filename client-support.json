@@ -1,14 +1,14 @@
 {
   "schemaVersion": 2,
-  "revision": 32,
+  "revision": 33,
   "ios": {
-    "latestVersion": "0.1.0",
-    "latestBuild": 38,
-    "minimumVersion": "0.1.0",
-    "minimumBuild": 38,
-    "updateUrl": "https://testflight.apple.com/join/CCCawA1Q",
+    "latestVersion": "1.0.0",
+    "minimumVersion": "1.0.0",
+    "updateUrl": "https://apps.apple.com/app/id6817787046",
     "blockedRanges": [],
-    "updatePolicy": "required"
+    "updatePolicy": "optional",
+    "latestBuild": 58,
+    "minimumBuild": 58
   },
   "android": null
 }
