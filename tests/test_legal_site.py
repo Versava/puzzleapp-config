@@ -70,7 +70,7 @@ class LegalSiteTests(unittest.TestCase):
             shutil.copyfile(ROOT / name, self.root / name)
         if (ROOT / "app-ads.txt").is_file():
             shutil.copyfile(ROOT / "app-ads.txt", self.root / "app-ads.txt")
-        for name in ("legal", "scripts", "internal", "play"):
+        for name in ("legal", "scripts", "internal", "play", "press"):
             shutil.copytree(ROOT / name, self.root / name)
         self.current, self.editions = load_editions(self.root)
         self.edition = self.current["betaEdition"]
@@ -676,6 +676,9 @@ class LegalSiteTests(unittest.TestCase):
             "terms/index.html", "privacy/index.html", "support/index.html", "legal/index.html", "versions/index.html",
             "legal/v1/public.json", "legal/v1/beta.json",
             "play/index.html", "play/play.css", "play/play.js", "play/puzzles.json",
+            "press/index.html", "press/press.css", "press/daily-pause-app-icon.png",
+            "press/images/colour-links-puzzle.png", "press/images/colour-links-solved.png",
+            "press/images/number-trail.png", "press/images/star-battle.png",
         }
         if (ROOT / "app-ads.txt").is_file():
             expected.add("app-ads.txt")
@@ -1109,7 +1112,7 @@ class LegalSiteTests(unittest.TestCase):
                         self.assertIn(uri.scheme, {"https", "mailto"})
                         if uri.scheme == "https":
                             if uri.netloc != "puzzle.versava.net":
-                                if path.relative_to(output).as_posix() in ("index.html", "play/index.html"):
+                                if path.relative_to(output).as_posix() in ("index.html", "play/index.html", "press/index.html"):
                                     public = load_client_support(self.root / "client-support.json")
                                     self.assertEqual(target, public["ios"]["updateUrl"])
                                 else:

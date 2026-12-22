@@ -13,6 +13,11 @@ ROOT = Path(__file__).resolve().parents[1]
 STORE = "https://apps.apple.com/app/id6817787046"
 PUBLISHED = {
     "play": {"index.html", "play.css", "play.js", "puzzles.json"},
+    "press": {
+        "index.html", "press.css", "daily-pause-app-icon.png",
+        "images/colour-links-puzzle.png", "images/colour-links-solved.png",
+        "images/number-trail.png", "images/star-battle.png",
+    },
 }
 
 
@@ -69,7 +74,7 @@ class WebPagesTests(unittest.TestCase):
         cls.addClassCleanup(temporary.cleanup)
         cls.root = Path(temporary.name) / "source"
         shutil.copytree(ROOT, cls.root, ignore=shutil.ignore_patterns(".git", "dist", "__pycache__"))
-        for folder in ("play",):
+        for folder in ("play", "press"):
             (cls.root / folder / "private.txt").write_text("not a publication input")
         cls.output = cls.build(cls.root)
         cls.headers = (cls.output / "_headers").read_text()
@@ -100,18 +105,19 @@ class WebPagesTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn("same board as puzzle 0", result.stderr)
 
-    def test_build_publishes_only_the_listed_play_files(self):
+    def test_build_publishes_only_the_listed_play_and_press_files(self):
         for folder, expected in PUBLISHED.items():
             with self.subTest(folder=folder):
                 self.assertEqual(self.files(self.output / folder), expected)
                 for name in expected:
                     self.assertEqual((self.output / folder / name).read_bytes(), (ROOT / folder / name).read_bytes())
 
-    def test_play_page_has_its_own_strict_content_security_policy(self):
+    def test_each_page_has_its_own_strict_content_security_policy(self):
         closed = {"default-src": "'none'", "style-src": "'self'", "img-src": "'self'",
                   "form-action": "'none'", "frame-ancestors": "'none'", "base-uri": "'none'"}
         for path, extra in {
             "/play/": {"script-src": "'self'", "connect-src": "'self'"},
+            "/press/": {},
         }.items():
             with self.subTest(path=path):
                 headers = response_headers(self.headers, path)
@@ -125,9 +131,13 @@ class WebPagesTests(unittest.TestCase):
         for path in ("/play/", "/play/play.js", "/play/play.css", "/play/puzzles.json"):
             with self.subTest(path=path):
                 self.assertEqual(response_headers(self.headers, path)["cache-control"], "public, max-age=0, must-revalidate")
+        for path in ("/press/daily-pause-app-icon.png", "/press/images/star-battle.png"):
+            with self.subTest(path=path):
+                self.assertEqual(response_headers(self.headers, path)["cache-control"], "public, max-age=86400")
+        self.assertNotIn("cache-control", response_headers(self.headers, "/press/"))
 
     def test_pages_use_only_published_local_files_and_nothing_inline(self):
-        for route in ("index.html", "play/index.html"):
+        for route in ("index.html", "play/index.html", "press/index.html"):
             page = Page((self.output / route).read_text())
             with self.subTest(route=route):
                 self.assertEqual(page.inline, [])
@@ -135,9 +145,9 @@ class WebPagesTests(unittest.TestCase):
                     self.assertRegex(resource, r"^/[^/]")
                     self.assertTrue((self.output / resource[1:]).is_file(), resource)
 
-    def test_homepage_leads_with_the_app_store_then_play(self):
+    def test_homepage_leads_with_the_app_store_then_play_and_links_press(self):
         links = Page((self.output / "index.html").read_text()).links
-        self.assertEqual([links.count(target) for target in (STORE, "/play/")], [1, 1])
+        self.assertEqual([links.count(target) for target in (STORE, "/play/", "/press/")], [1, 1, 1])
         self.assertLess(links.index(STORE), links.index("/play/"))
 
     def test_play_page_has_one_app_store_button(self):
@@ -147,10 +157,15 @@ class WebPagesTests(unittest.TestCase):
 
     def test_play_board_shows_words_until_the_puzzle_is_ready(self):
         source = (self.output / "play/index.html").read_text()
-        self.assertRegex(source, r'<div id="board"[^>]*><p class="loading">Loading today’s puzzle…')
+        self.assertRegex(source, r'<div id="board"[^>]*><p class="loading">Loading…')
+
+    def test_play_page_stays_short_on_words(self):
+        source = (self.output / "play/index.html").read_text()
+        body = re.sub(r"<(details|noscript)\b.*?</\1>|<p id=\"keys-help\".*?</p>|<footer.*?</footer>", " ", source.split("<body>")[1], flags=re.S)
+        self.assertLessEqual(len(re.sub(r"<[^>]+>", " ", body).split()), 70)
 
     def test_pages_use_the_support_address_and_have_no_work_notes(self):
-        for route in ("index.html", "play/index.html"):
+        for route in ("index.html", "play/index.html", "press/index.html"):
             source = (self.output / route).read_text()
             with self.subTest(route=route):
                 mail = [link for link in Page(source).links if link.startswith("mailto:")]

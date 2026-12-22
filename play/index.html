@@ -16,22 +16,20 @@
   <header class="site-header">
     <div class="header-inner">
       <a class="brand" href="/" aria-label="Daily Pause home"><img src="/brand.svg" width="32" height="32" alt=""><span class="brand-name">Daily Pause</span></a>
-      <nav class="site-nav" aria-label="Main"><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a><a href="/support/">Support</a></nav>
     </div>
   </header>
   <main id="main" class="play">
     <div class="play-layout">
       <div class="intro">
-        <p id="new-day" class="new-day" hidden><span id="new-day-text">A new puzzle is ready.</span> <button id="new-day-button" class="tool" type="button">Play today’s puzzle</button></p>
-        <p id="puzzle-date" class="eyebrow">A free puzzle every day</p>
-        <h1>Today’s Star Battle</h1>
-        <p id="rules" class="rules">Fill every row, column and outlined region with its stars. Stars never touch, not even at corners.</p>
+        <p id="new-day" class="new-day" hidden><span>New puzzle ready.</span> <button id="new-day-button" class="tool" type="button">Play it</button></p>
+        <h1>Star Battle <span id="puzzle-date" class="date"></span></h1>
+        <p id="rules" class="rules">1 star per row, column and colour. No touching.</p>
       </div>
       <div class="board-area">
-        <div id="board" class="board" aria-describedby="keys-help"><p class="loading">Loading today’s puzzle… If nothing appears, please reload the page.</p></div>
+        <div id="board" class="board" aria-describedby="keys-help"><p class="loading">Loading… Nothing here? Reload the page.</p></div>
         <noscript><p class="problem">Please turn on JavaScript to play here.</p></noscript>
         <div id="problem" class="problem" role="alert" hidden>
-          <p id="problem-text">Today’s puzzle didn’t load. Please check your connection and try again.</p>
+          <p id="problem-text">The puzzle didn’t load. Are you online?</p>
           <button id="retry" class="tool" type="button">Try again</button>
         </div>
       </div>
@@ -43,35 +41,34 @@
             <button id="hint" class="tool" type="button">Hint</button>
           </div>
           <div id="message" class="message">
-            <p id="message-text">Tap once for a mark, twice for a star.</p>
-            <button id="apply-hint" class="tool apply" type="button" hidden>Do it for me</button>
+            <p id="message-text">Tap for ✕. Tap again for ★.</p>
+            <button id="apply-hint" class="tool apply" type="button" hidden>Do it</button>
           </div>
         </div>
         <section id="done" class="done" aria-labelledby="done-title" hidden>
-          <h2 id="done-title" tabindex="-1">Solved. Nicely done.</h2>
+          <h2 id="done-title" tabindex="-1">Solved!</h2>
           <p id="done-time"></p>
         </section>
         <aside class="app-card" aria-label="The Daily Pause app">
-          <p>Daily Pause has eight kinds of puzzle, with four free puzzles a day on iPhone and iPad.</p>
           <a class="store-link" href="https://apps.apple.com/app/id6817787046">Get all eight games <span aria-hidden="true">↗</span></a>
-          <p class="store-note">On the App Store · In English · Contains ads and in-app purchases</p>
+          <p class="store-note">Free, with ads and in-app purchases</p>
           <p id="next-puzzle" class="next-puzzle" hidden></p>
         </aside>
       </div>
       <p id="live" class="visually-hidden" role="status"></p>
     </div>
-    <section class="how-to" aria-labelledby="how-title">
-      <h2 id="how-title">How to play Star Battle</h2>
+    <details class="how-to">
+      <summary>How to play</summary>
       <ul>
-        <li>Every row, every column and every outlined region needs the same number of stars. The short rule at the top says how many.</li>
-        <li>Two stars can’t sit side by side, one above the other, or corner to corner.</li>
-        <li>Tap a square once to mark it as empty, again for a star, and once more to clear it. You can also drag sideways across squares to mark them.</li>
-        <li>Stuck? Hint explains one step you can take from where you are.</li>
+        <li>Put 1 star in every row, column and colour.</li>
+        <li>Stars can’t touch, not even at the corners.</li>
+        <li>✕ means “no star here”. Drag sideways to mark a few at once.</li>
+        <li>Keyboard: arrows to move, S for ★, X for ✕.</li>
+        <li>No account. Your progress stays in this browser.</li>
       </ul>
-      <p id="keys-help">With a keyboard, use the arrow keys to move and Space or Enter to change a square. S places a star, X places a mark and Backspace clears the square.</p>
-      <p>Today’s progress is kept in this browser only, and you don’t need an account.</p>
-    </section>
+    </details>
+    <p id="keys-help" class="visually-hidden">Use the arrow keys to move and Space or Enter to change a square. S places a star, X places a mark and Backspace clears the square.</p>
   </main>
-  <footer class="site-footer"><div class="footer-inner"><p>Daily Pause by Versava Limited · © 2026</p><nav class="footer-nav" aria-label="Footer"><!--email_off--><a href="mailto:support@versava.net">support@versava.net</a><!--/email_off--></nav></div></footer>
+  <footer class="site-footer"><div class="footer-inner"><p>Daily Pause by Versava Limited · © 2026</p><nav class="footer-nav" aria-label="Footer"><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a><a href="/support/">Support</a><!--email_off--><a href="mailto:support@versava.net">support@versava.net</a><!--/email_off--></nav></div></footer>
 </body>
 </html>

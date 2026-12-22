@@ -163,6 +163,9 @@
     return `the ${regionName(puzzle, index)}${short ? '' : ` (around ${place(puzzle, middleOf(puzzle, index))})`}`;
   }
 
+  /** A unit the board already shades, for the few words on screen. */
+  const here = (puzzle, unit) => `this ${['row', 'column', 'colour'][Math.floor(unit / puzzle.size)]}`;
+
   /** All ways to choose `count` cells that do not touch each other. */
   function spread(puzzle, cells, count, limit) {
     const found = [];
@@ -185,7 +188,9 @@
 
   /**
    * Looks for one simple step that follows from the board. A step is
-   * {text, value, targets, context}: put `value` in the `targets` cells.
+   * {short, text, value, targets, context}: put `value` in the `targets` cells.
+   * `short` is shown beside the board, which outlines and shades the squares.
+   * `text` says the same in full for screen readers.
    * The board must not break a rule.
    */
   function findStep(puzzle, cells) {
@@ -205,7 +210,7 @@
       if (left.length === need[unit]) {
         const others = units[unit].filter(cell => cells[cell] === EMPTY && !open[cell]).length;
         const one = left.length === 1;
-        return {value: STAR, targets: left, context: units[unit], text: others ?
+        return {value: STAR, targets: left, context: units[unit], short: `Only ${one ? 'place' : 'places'} left in ${here(puzzle, unit)}.`, text: others ?
           `The stars you have placed rule out the other blank ${others === 1 ? 'square' : 'squares'} in ${name(unit)}, so its ${one ? 'star goes in the outlined square' : 'stars go in the outlined squares'}.` :
           `${capital(name(unit))} has only ${one ? 'one blank square' : `${left.length} blank squares`} left, so its ${one ? 'star goes' : 'stars go'} there.`};
       }
@@ -213,7 +218,7 @@
         const ways = spread(puzzle, left, need[unit], 400);
         const always = left.filter(cell => ways.length && ways.length < 400 && ways.every(way => way.includes(cell)));
         if (always.length) {
-          return {value: STAR, targets: always, context: units[unit],
+          return {value: STAR, targets: always, context: units[unit], short: `${need[unit]} stars only fit in ${here(puzzle, unit)} this way.`,
             text: `${capital(name(unit))} still needs ${need[unit]} stars. Every way to fit them without touching uses the outlined ${always.length === 1 ? 'square' : 'squares'}.`};
         }
       }
@@ -226,13 +231,13 @@
       for (const star of placed) {
         const targets = neighbours[star].filter(cell => cells[cell] === EMPTY);
         if (targets.length) {
-          return {value: MARK, targets, context: [star], text: `Stars never touch, so the squares around the star in ${place(puzzle, star)} stay empty.`};
+          return {value: MARK, targets, context: [star], short: 'Stars can’t touch.', text: `Stars never touch, so the squares around the star in ${place(puzzle, star)} stay empty.`};
         }
       }
       for (let unit = 0; unit < units.length; unit++) {
         const targets = units[unit].filter(cell => cells[cell] === EMPTY);
         if (need[unit] === 0 && targets.length) {
-          return {value: MARK, targets, context: units[unit],
+          return {value: MARK, targets, context: units[unit], short: `${capital(here(puzzle, unit))} is full.`,
             text: `${capital(name(unit))} has ${stars === 1 ? 'its star' : `all ${stars} of its stars`}, so its other squares stay empty.`};
         }
       }
@@ -253,7 +258,9 @@
           const target = listed(across.map(name)), again = listed(across.map(unit => unitName(puzzle, unit, true)));
           const rest = `so the outlined ${targets.length === 1 ? 'square stays' : 'squares stay'} empty.`;
           const fact = `Only the shaded squares in ${listed(group.sort((a, b) => a - b).map(name))} can still hold a star, and they are all in ${target}.`;
-          return {value: MARK, targets, context: [...inside], text: count === 1 && across.length === 1 ?
+          const held = total(group);
+          return {value: MARK, targets, context: [...inside],
+            short: `${held === 1 ? 'The star is' : `${held} stars are`} in the shaded squares, not ${targets.length === 1 ? 'this one' : 'these'}.`, text: count === 1 && across.length === 1 ?
             `${fact} ${capital(again)} must have its ${need[group[0]] === 1 ? 'star' : 'stars'} there, ${rest}` :
             `${fact} Their stars use up ${again}, ${rest}`};
         }
@@ -273,7 +280,7 @@
         if (!spread(puzzle, left, wanted, 1).length) targets.push(cell);
       });
       if (targets.length) {
-        return {value: MARK, targets, context: openIn[unit],
+        return {value: MARK, targets, context: openIn[unit], short: `A star here leaves no room in ${here(puzzle, unit)}.`,
           text: `A star in ${targets.length === 1 ? 'the outlined square' : 'any outlined square'} would leave ${name(unit)} without enough room, so ${targets.length === 1 ? 'that square stays' : 'those squares stay'} empty.`};
       }
     }
@@ -307,13 +314,13 @@
       const cell = answer === null ? findMistake(puzzle, cells, clashing) : null;
       if (cell === null) return null;
       const what = cells[cell] === STAR ? 'star' : 'mark';
-      return {value: EMPTY, targets: [cell], context: [],
+      return {value: EMPTY, targets: [cell], context: [], short: `This ${what === 'star' ? '★' : '✕'} can’t stay.`,
         text: `The ${what} in ${place(puzzle, cell)} can’t stay. With it there, the ${what === 'star' ? 'other stars' : 'stars'} can’t all fit.`};
     }
     const step = findStep(puzzle, cells);
     if (step && step.targets.every(cell => answer[cell] === (step.value === STAR))) return step;
     const cell = answer.findIndex((star, index) => star && cells[index] !== STAR);
-    return cell < 0 ? null : {value: STAR, targets: [cell], context: [],
+    return cell < 0 ? null : {value: STAR, targets: [cell], context: [], short: 'Tricky one. A star goes here.',
       text: `There is no simple step from here, so this one is a gift: a star goes in ${place(puzzle, cell)}.`};
   }
 
@@ -334,6 +341,13 @@
     const hours = Math.floor(seconds / 3600), minutes = Math.floor(seconds % 3600 / 60);
     if (hours) return listed([plural(hours, 'hour'), ...(minutes ? [plural(minutes, 'minute')] : [])]);
     return listed([...(minutes ? [plural(minutes, 'minute')] : []), ...(seconds % 60 ? [plural(seconds % 60, 'second')] : [])]);
+  }
+
+  function clockTime(milliseconds) {
+    const seconds = Math.max(1, Math.round(milliseconds / 1000));
+    const parts = [Math.floor(seconds / 3600), Math.floor(seconds % 3600 / 60), seconds % 60];
+    if (!parts[0]) parts.shift();
+    return parts.map((part, index) => index ? String(part).padStart(2, '0') : part).join(':');
   }
 
   // ---------------------------------------------------------------- Page
@@ -436,6 +450,12 @@
 
   const starsPlaced = () => `${game.cells.filter(value => value === STAR).length} of ${plural(game.puzzle.size * game.puzzle.stars, 'star')} placed.`;
 
+  /** The few words on screen; the board marks the squares. */
+  function clashShort({clashing, full, touching}) {
+    if (!clashing.size) return '';
+    return touching ? 'Stars can’t touch.' : `Too many stars in ${here(game.puzzle, full[0].unit)}.`;
+  }
+
   function clashText({clashing, full, touching}) {
     if (!clashing.size) return '';
     if (touching) return 'Two stars are touching. They need a little space, corners included.';
@@ -466,10 +486,10 @@
     $('undo').setAttribute('aria-disabled', String(!game.history.length));
     $('clear').setAttribute('aria-disabled', String(cells.every(value => value === EMPTY)));
     $('apply-hint').hidden = !hint;
-    $('message-text').textContent = hint ? hint.text : clashText(clashes) ||
-      (cells.includes(STAR) ? starsPlaced() : 'Tap once for a mark, twice for a star.');
+    $('message-text').textContent = hint ? hint.short : clashShort(clashes) ||
+      (cells.includes(STAR) ? `★ ${cells.filter(value => value === STAR).length} of ${puzzle.size * puzzle.stars}` : 'Tap for ✕. Tap again for ★.');
     if (solved) {
-      $('done-time').textContent = `It took you ${spokenTime(game.elapsed)}${game.hints ? `, with ${plural(game.hints, 'hint')}` : ''}.`;
+      $('done-time').textContent = `${clockTime(game.elapsed)}${game.hints ? ` · ${plural(game.hints, 'hint')}` : ''}`;
     }
     return clashes;
   }
@@ -491,7 +511,7 @@
       const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
       $('done-title').focus({preventScroll: true});
       document.querySelector('.app-card').scrollIntoView({block: 'nearest', behavior: calm ? 'auto' : 'smooth'});
-      announce(`Solved. ${$('done-time').textContent}${$('new-day').hidden ? '' : ' A new puzzle is ready.'}`);
+      announce(`Solved in ${spokenTime(game.elapsed)}${game.hints ? `, with ${plural(game.hints, 'hint')}` : ''}.${$('new-day').hidden ? '' : ' A new puzzle is ready.'}`);
     } else {
       announce([spoken, clashText(clashes)].filter(Boolean).join(' '));
     }
@@ -643,7 +663,7 @@
   $('clear').addEventListener('click', () => {
     if (game.cells.every(value => value === EMPTY)) return;
     change(game.cells.map(() => EMPTY), 'Board cleared. Undo brings it back.');
-    $('message-text').textContent = 'Board cleared. Undo brings it back.';
+    $('message-text').textContent = 'Cleared.';
   });
 
   $('hint').addEventListener('click', () => {
@@ -652,9 +672,9 @@
       if (hint) { game.hints++; save(); }
     }
     draw();
-    if (!hint) $('message-text').textContent = 'No hint this time. Try clearing a star you are unsure of.';
+    if (!hint) $('message-text').textContent = 'No hint here. Try removing a star.';
     const squares = hint && hint.targets.length <= 8 ? ` Outlined: ${hint.targets.map(cell => place(game.puzzle, cell)).join('; ')}.` : '';
-    announce($('message-text').textContent + squares);
+    announce((hint ? hint.text : $('message-text').textContent) + squares);
     $('message').scrollIntoView({block: 'nearest'});
   });
 
@@ -670,9 +690,9 @@
     const now = new Date();
     const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
     const minutes = Math.max(1, Math.ceil((midnight - now) / 60000));
-    const wait = minutes < 60 ? plural(minutes, 'minute') : `about ${plural(Math.round(minutes / 60), 'hour')}`;
+    const wait = minutes < 60 ? plural(minutes, 'minute') : plural(Math.round(minutes / 60), 'hour');
     $('next-puzzle').hidden = !game || !game.solved || game.day !== dayKey(now);
-    $('next-puzzle').textContent = `The next free puzzle here comes at midnight, in ${wait}.`;
+    $('next-puzzle').textContent = `Next puzzle in ${wait}`;
   }
 
   let toldDay = ''; // the day whose new puzzle was last announced
@@ -682,7 +702,6 @@
     const today = dayKey(new Date());
     const waiting = game.day !== today;
     $('new-day').hidden = !waiting;
-    $('new-day-text').textContent = `A new puzzle is ready.${game.solved ? '' : ' Finish this one first if you like.'}`;
     if (waiting && toldDay !== today && !document.hidden) {
       toldDay = today;
       announce('A new puzzle is ready.');
@@ -697,8 +716,8 @@
     drag = null;
     watchFrom = null;
     game = restore(puzzle, dayKey(now));
-    $('puzzle-date').textContent = now.toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'});
-    $('rules').textContent = `Place ${plural(puzzle.stars, 'star')} in every row, column and outlined region. Stars never touch, not even at corners.`;
+    $('puzzle-date').textContent = now.toLocaleDateString('en-GB', {day: 'numeric', month: 'long'});
+    $('rules').textContent = `${plural(puzzle.stars, 'star')} per row, column and colour. No touching.`;
     board.hidden = false;
     $('problem').hidden = true;
     buildBoard();

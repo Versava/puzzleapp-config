@@ -709,7 +709,7 @@ retain their older base schedule and need an updated app for the daily mix.
 - Started puzzles keep their exact question snapshots and progress.
 - Rollbacks and changes to existing assignments are rejected by the client.
 
-## Web puzzle page
+## Web puzzle and press pages
 
 `/play/` is a free daily Star Battle in the browser: `play/index.html`,
 `play.css`, `play.js` and `puzzles.json`. The player's local date chooses the
@@ -717,11 +717,13 @@ board, and the 365 boards then repeat. `puzzles.json` has no solutions, and no
 board is one of the app's own. Progress stays in the browser's local storage:
 the page sets no cookie and sends nothing.
 
-`_headers` gives `/play/` its own Content-Security-Policy, because it is the
-only page besides `/versions/` that runs a script and fetches data, both from
-this site alone. Keep it free of inline scripts, inline styles and third-party
-files. A new file is published only after it is added to `PLAY_FILES` in
-`scripts/build.py`.
+`/press/` has facts, a short description, the app icon and four images.
+
+`_headers` gives each page its own Content-Security-Policy. `/play/` is the only
+page besides `/versions/` that runs a script and fetches data, both from this
+site alone. Keep these pages free of inline scripts, inline styles and
+third-party files. A new file is published only after it is added to the lists
+in `scripts/build.py`.
 
 Check the boards after any change; this needs only Python:
 
@@ -747,7 +749,7 @@ strict overlap immutability was introduced. All commits since it remain checked,
 including hidden rewrites followed by unrelated commits. Without `--baseline-ref`,
 the gate checks the entire history. The static build publishes the explicit
 configuration files, public HTML pages, stylesheet, brand SVG, the listed `play/`
-files and validated legal edition resources into `dist/`. No application source, puzzle answers,
+and `press/` files and validated legal edition resources into `dist/`. No application source, puzzle answers,
 server functions, private deployment files, or credentials are copied. Preview
 the built output locally with:
 
