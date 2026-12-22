@@ -714,8 +714,11 @@ retain their older base schedule and need an updated app for the daily mix.
 `/play/` is a free daily Star Battle in the browser: `play/index.html`,
 `play.css`, `play.js` and `puzzles.json`. The player's local date chooses the
 board, and the 365 boards then repeat. `puzzles.json` has no solutions, and no
-board is one of the app's own. Progress stays in the browser's local storage:
-the page sets no cookie and sends nothing.
+board is one of the app's own. Today's progress and the count of days in a row
+stay in the browser's local storage: the page sets no cookie and sends nothing.
+Puzzle #1 was on 22 December 2026. After solving, Share opens the phone's share
+sheet or copies the result. The message shows the board's colours, never the
+stars. `share.png` is the picture that messaging apps show for the link.
 
 `/press/` has facts, a short description, the app icon and four images.
 

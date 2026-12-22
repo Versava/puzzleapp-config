@@ -12,7 +12,7 @@ from validate_app_ads import load as load_app_ads
 from validate_release_policy import load_index
 
 ROOT = Path(__file__).resolve().parent.parent
-PLAY_FILES = ("play/index.html", "play/play.css", "play/play.js", "play/puzzles.json")
+PLAY_FILES = ("play/index.html", "play/play.css", "play/play.js", "play/puzzles.json", "play/share.png")
 PRESS_FILES = (
     "press/index.html", "press/press.css", "press/daily-pause-app-icon.png",
     "press/images/colour-links-puzzle.png", "press/images/colour-links-solved.png",

@@ -3,8 +3,13 @@
 
   const DATA_URL = '/play/puzzles.json';
   const STORAGE_KEY = 'daily-pause-star-battle';
+  const STREAK_KEY = 'daily-pause-star-battle-streak';
+  const PAGE_URL = 'https://puzzle.versava.net/play/';
+  const FIRST_DAY = '2026-12-22'; // puzzle #1
   const EMPTY = 0, MARK = 1, STAR = 2;
   const TONES = ['green', 'yellow', 'blue', 'peach', 'lilac', 'teal', 'pink', 'sand', 'grey', 'lime'];
+  // The same colours for a shared result. Today's boards never need the last three.
+  const SQUARES = ['🟩', '🟨', '🟦', '🟧', '🟪', '⬜', '🟥', '🟫', '⬛', '⬛'];
 
   // ---------------------------------------------------------------- Puzzle
 
@@ -329,6 +334,14 @@
   const dayNumber = date => Math.round(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000);
   const dayKey = date => [date.getFullYear(), date.getMonth() + 1, date.getDate()].map(part => String(part).padStart(2, '0')).join('-');
 
+  const dayOf = key => { const [year, month, day] = key.split('-').map(Number); return dayNumber(new Date(year, month - 1, day)); };
+
+  /** Everybody has the same board on the same date, so its number can be compared. */
+  function puzzleNumber(day) {
+    const number = dayOf(day) - dayOf(FIRST_DAY) + 1;
+    return number > 0 ? `#${number}` : '';
+  }
+
   function puzzleFor(data, date) {
     const [year, month, day] = data.start.split('-').map(Number);
     const count = data.puzzles.length;
@@ -355,7 +368,7 @@
   const $ = id => document.getElementById(id);
   const board = $('board');
   let data = null;
-  let game = null; // {puzzle, day, cells, elapsed, hints, solved, history}
+  let game = null; // {puzzle, day, cells, elapsed, hints, solved, history, streak}
   let cellNodes = [];
   let focused = 0;
   let hint = null;
@@ -406,6 +419,29 @@
       fresh.solved = isSolved(puzzle, fresh.cells);
     } catch { /* Blocked or damaged storage: start fresh. */ }
     return fresh;
+  }
+
+  /** Days in a row with a solved puzzle, counted up to `day`. */
+  function readStreak(day) {
+    try {
+      const {last, days} = JSON.parse(localStorage.getItem(STREAK_KEY));
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(last) || !Number.isInteger(days) || days < 1) return {gap: Infinity, days: 0};
+      const gap = dayOf(day) - dayOf(last);
+      return {gap, days: gap === 0 || gap === 1 ? days : 0};
+    } catch {
+      return {gap: Infinity, days: 0};
+    }
+  }
+
+  /** Counts a solved day once, also when its board is opened again. */
+  function countDay(day) {
+    const {gap, days} = readStreak(day);
+    // A gap of -1 is yesterday's board, finished after today's in another tab.
+    if (gap === 0 || gap === -1) return Math.max(1, days);
+    try {
+      localStorage.setItem(STREAK_KEY, JSON.stringify({last: day, days: days + 1}));
+    } catch { /* The streak is a bonus. */ }
+    return days + 1;
   }
 
   function buildBoard() {
@@ -489,9 +525,67 @@
     $('message-text').textContent = hint ? hint.short : clashShort(clashes) ||
       (cells.includes(STAR) ? `★ ${cells.filter(value => value === STAR).length} of ${puzzle.size * puzzle.stars}` : 'Tap for ✕. Tap again for ★.');
     if (solved) {
-      $('done-time').textContent = `${clockTime(game.elapsed)}${game.hints ? ` · ${plural(game.hints, 'hint')}` : ''}`;
+      drawDate();
+      $('done-stats').textContent = statsLine();
+      $('done-stats').setAttribute('aria-label', spokenStats());
     }
     return clashes;
+  }
+
+  const statsLine = () => `⏱️ ${clockTime(game.elapsed)}  💡 ${game.hints}  🔥 ${game.streak}`;
+  const spokenStats = () => `${capital(spokenTime(game.elapsed))}, ${game.hints ? plural(game.hints, 'hint') : 'no hints'}, ${plural(game.streak, 'day')} in a row.`;
+
+  /** The result as a message to send. It shows the board, never the stars. */
+  function shareText() {
+    const {size, regionOf, tones} = game.puzzle;
+    const rows = Array.from({length: size}, (_, row) =>
+      regionOf.slice(row * size, (row + 1) * size).map(region => SQUARES[tones[region]]).join(''));
+    return [`Star Battle ${puzzleNumber(game.day)}`.trim(), statsLine(), '', ...rows, '', `Your turn 👉 ${PAGE_URL}`].join('\n');
+  }
+
+  async function copy(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch { /* Older browsers, or no permission: use the older way. */ }
+    const box = document.createElement('textarea');
+    box.value = text;
+    box.readOnly = true;
+    box.className = 'visually-hidden';
+    document.body.append(box);
+    box.select();
+    let copied = false;
+    try { copied = document.execCommand('copy'); } catch { /* Nothing was copied. */ }
+    box.remove();
+    return copied;
+  }
+
+  let shareTimer = 0;
+
+  async function share() {
+    if (!game || !game.solved) return;
+    const button = $('share'), text = shareText();
+    // Phones and tablets open the share sheet. A computer copies the text.
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+      try {
+        await navigator.share({text});
+        return;
+      } catch (error) {
+        if (error.name === 'AbortError') return; // closed without sending
+      }
+    }
+    const copied = await copy(text);
+    button.focus({preventScroll: true});
+    button.textContent = copied ? 'Copied ✓' : 'Couldn’t copy';
+    announce(copied ? 'Result copied. You can paste it into a message.' : 'The result could not be copied.');
+    clearTimeout(shareTimer);
+    shareTimer = setTimeout(() => { button.textContent = 'Share'; }, 2500);
+  }
+
+  function drawDate() {
+    const [year, month, day] = game.day.split('-').map(Number);
+    const date = new Date(year, month - 1, day).toLocaleDateString('en-GB', {day: 'numeric', month: 'long'});
+    $('puzzle-date').textContent = [game.streak && !game.solved ? `🔥 ${game.streak}` : '', date, puzzleNumber(game.day)].filter(Boolean).join(' · ');
   }
 
   /** Changes cells as one step that Undo can take back. */
@@ -503,6 +597,7 @@
     if (isSolved(game.puzzle, cells)) {
       pauseClock();
       game.solved = true;
+      game.streak = countDay(game.day);
     }
     const clashes = draw();
     save();
@@ -511,7 +606,7 @@
       const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
       $('done-title').focus({preventScroll: true});
       document.querySelector('.app-card').scrollIntoView({block: 'nearest', behavior: calm ? 'auto' : 'smooth'});
-      announce(`Solved in ${spokenTime(game.elapsed)}${game.hints ? `, with ${plural(game.hints, 'hint')}` : ''}.${$('new-day').hidden ? '' : ' A new puzzle is ready.'}`);
+      announce(`Solved. ${spokenStats()}${$('new-day').hidden ? '' : ' A new puzzle is ready.'}`);
     } else {
       announce([spoken, clashText(clashes)].filter(Boolean).join(' '));
     }
@@ -659,6 +754,7 @@
   });
 
   $('undo').addEventListener('click', undo);
+  $('share').addEventListener('click', share);
 
   $('clear').addEventListener('click', () => {
     if (game.cells.every(value => value === EMPTY)) return;
@@ -716,7 +812,8 @@
     drag = null;
     watchFrom = null;
     game = restore(puzzle, dayKey(now));
-    $('puzzle-date').textContent = now.toLocaleDateString('en-GB', {day: 'numeric', month: 'long'});
+    game.streak = game.solved ? countDay(game.day) : readStreak(game.day).days;
+    drawDate();
     $('rules').textContent = `${plural(puzzle.stars, 'star')} per row, column and colour. No touching.`;
     board.hidden = false;
     $('problem').hidden = true;

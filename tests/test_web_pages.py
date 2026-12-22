@@ -12,7 +12,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 STORE = "https://apps.apple.com/app/id6817787046"
 PUBLISHED = {
-    "play": {"index.html", "play.css", "play.js", "puzzles.json"},
+    "play": {"index.html", "play.css", "play.js", "puzzles.json", "share.png"},
     "press": {
         "index.html", "press.css", "daily-pause-app-icon.png",
         "images/colour-links-puzzle.png", "images/colour-links-solved.png",
@@ -158,6 +158,13 @@ class WebPagesTests(unittest.TestCase):
     def test_play_board_shows_words_until_the_puzzle_is_ready(self):
         source = (self.output / "play/index.html").read_text()
         self.assertRegex(source, r'<div id="board"[^>]*><p class="loading">Loading…')
+
+    def test_shared_link_shows_a_published_picture(self):
+        source = (self.output / "play/index.html").read_text()
+        self.assertIn('<meta property="og:image" content="https://puzzle.versava.net/play/share.png">', source)
+        picture = (self.output / "play/share.png").read_bytes()
+        self.assertEqual(picture[:8], b"\x89PNG\r\n\x1a\n")
+        self.assertEqual((int.from_bytes(picture[16:20], "big"), int.from_bytes(picture[20:24], "big")), (1200, 630))
 
     def test_play_page_stays_short_on_words(self):
         source = (self.output / "play/index.html").read_text()

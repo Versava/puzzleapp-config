@@ -6,6 +6,16 @@
   <meta name="description" content="Play a free Star Battle puzzle online, with a new one every day. No sign-up needed. Place the stars so that no two touch, and ask for a hint when you are stuck.">
   <title>Star Battle Puzzle Online: Free Every Day | Daily Pause</title>
   <link rel="canonical" href="https://puzzle.versava.net/play/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Daily Pause">
+  <meta property="og:url" content="https://puzzle.versava.net/play/">
+  <meta property="og:title" content="Today’s Star Battle">
+  <meta property="og:description" content="1 star per row, column and colour. No touching.">
+  <meta property="og:image" content="https://puzzle.versava.net/play/share.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A Star Battle board in six colours">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/brand.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/play/play.css">
@@ -47,7 +57,8 @@
         </div>
         <section id="done" class="done" aria-labelledby="done-title" hidden>
           <h2 id="done-title" tabindex="-1">Solved!</h2>
-          <p id="done-time"></p>
+          <p id="done-stats" class="stats" role="img"></p>
+          <button id="share" class="tool share" type="button">Share</button>
         </section>
         <aside class="app-card" aria-label="The Daily Pause app">
           <a class="store-link" href="https://apps.apple.com/app/id6817787046">Get all eight games <span aria-hidden="true">↗</span></a>
