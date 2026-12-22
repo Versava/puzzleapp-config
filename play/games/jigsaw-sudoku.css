@@ -1,0 +1,13 @@
+/* Jigsaw Sudoku. The grid, region colours, buttons and hints come from page.css. */
+.jigsaw-sudoku .cell { color:#1f6248; font-size:calc(var(--square) * .52); font-weight:550; line-height:1; }
+/* Squares to fill are lighter than the fixed ones. */
+.jigsaw-sudoku .cell:not(.given) { background-image:linear-gradient(#fffefa78,#fffefa78); }
+.jigsaw-sudoku .given { color:var(--ink); font-weight:800; }
+.jigsaw-sudoku .same::before { content:""; position:absolute; inset:12%; border:2px solid #2d473c80; border-radius:50%; }
+.jigsaw-sudoku .chosen { box-shadow:inset 0 0 0 3px var(--ink); }
+.jigsaw-sudoku .chosen:not(.given) { background:#fffefa; }
+.jigsaw-sudoku .chosen.hint-target { box-shadow:none; }
+.jigsaw-sudoku .clash { color:var(--clash); }
+@media (forced-colors:active) {
+  .jigsaw-sudoku .chosen { outline:3px solid Highlight; outline-offset:-4px; }
+}

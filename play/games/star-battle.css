@@ -1,0 +1,12 @@
+/* Star Battle. The grid, region colours, hints and clashes come from page.css. */
+.star-battle .star { display:none; width:68%; height:68%; fill:#7f6129; }
+.star-battle .is-star .star { display:block; }
+.star-battle .is-star .star { animation:star-in .18s ease-out; }
+@keyframes star-in { from { transform:scale(.6); } }
+.star-battle .clash .star { fill:var(--clash); }
+@media (prefers-reduced-motion:reduce) {
+  .star-battle .is-star .star { animation:none; }
+}
+@media (forced-colors:active) {
+  .star-battle .star { fill:CanvasText; }
+}

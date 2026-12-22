@@ -1,0 +1,39 @@
+/* Picture Logic. The grid, hints and clashes come from page.css. */
+.picture-logic { container-type:inline-size; }
+/* Room for the longest clue at the left and at the top; the board gets the rest. */
+.picture-logic .field { --left:calc(var(--row-runs) * .95em + .5em); --top:calc(var(--column-runs) * 1.12em + .5em); display:grid; grid-template-columns:var(--left) minmax(0,1fr); grid-template-rows:var(--top) auto; gap:4px; font-size:clamp(1rem,4.6cqw,1.5rem); line-height:1.12; }
+.picture-logic .clues { display:grid; gap:3px; font-weight:750; font-variant-numeric:tabular-nums; }
+.picture-logic .clues-top { grid-column:2; grid-template-columns:repeat(var(--n),minmax(0,1fr)); padding-inline:3px; }
+.picture-logic .clues-left { grid-row:2; grid-template-rows:repeat(var(--n),minmax(0,1fr)); padding-block:3px; }
+.picture-logic .clue { display:flex; align-items:center; justify-content:flex-end; background:var(--panel); border-radius:6px; }
+.picture-logic .clues-top .clue { flex-direction:column; padding-bottom:.2em; }
+.picture-logic .clues-left .clue { gap:.32em; padding-right:.32em; }
+.picture-logic .clue.finished { color:var(--quiet); font-weight:450; background:none; }
+.picture-logic .clue.wrong { color:var(--clash); }
+.picture-logic .clue.now { box-shadow:inset 0 0 0 2px var(--region-line); }
+
+.picture-logic .cell { background:#fffefa; }
+.picture-logic .cell .fill { display:none; }
+.picture-logic .fill { grid-area:1/1; width:84%; height:84%; border-radius:12%; background:var(--sage); pointer-events:none; }
+.picture-logic .is-fill .fill { display:block; }
+/* Room for the outline of a hint or a broken rule. */
+.picture-logic .hint-target .fill,.picture-logic .clash .fill { width:58%; height:58%; }
+.picture-logic .clash .fill { background:var(--clash); }
+/* The finished picture closes up. */
+.picture-logic .solved .fill { width:100%; height:100%; border-radius:0; }
+
+[data-game="pictureLogic"] .brushes { display:grid; grid-template-columns:1fr 1fr; gap:.6rem; margin-bottom:.6rem; }
+[data-game="pictureLogic"] .brushes .tool { display:grid; place-items:center; }
+[data-game="pictureLogic"] .brushes .tool[aria-pressed="true"] { background:var(--panel); border-color:var(--sage); box-shadow:inset 0 0 0 1.5px var(--sage); }
+[data-game="pictureLogic"] .brushes .fill { width:1.25rem; height:1.25rem; border-radius:3px; background:var(--sage); }
+[data-game="pictureLogic"] .brushes .mark { width:1.1rem; fill:none; stroke:var(--ink); stroke-width:3.2; stroke-linecap:round; }
+
+/* Beside the words the whole board is square, so that it fits the height. */
+@media (min-width:860px),(min-width:560px) and (max-height:500px) {
+  .picture-logic .field { grid-template-columns:max(var(--left),var(--top)) minmax(0,1fr); }
+}
+@media (forced-colors:active) {
+  .picture-logic .fill,[data-game="pictureLogic"] .brushes .fill { background:CanvasText; forced-color-adjust:none; }
+  [data-game="pictureLogic"] .brushes .mark { stroke:CanvasText; }
+  [data-game="pictureLogic"] .brushes .tool[aria-pressed="true"] { outline:3px solid Highlight; }
+}

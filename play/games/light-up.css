@@ -1,0 +1,33 @@
+/* Lanterns. The grid, hints and clashes come from page.css. */
+.lanterns .floor { background:#d3dcdc; transition:background-color .25s ease-out; }
+.lanterns .lit { background:#ffedae; }
+.lanterns .is-lantern { background:#ffdf80; }
+.lanterns .wall { background:var(--ink); color:#fffefa; font-size:calc(var(--square) * .5); font-weight:700; line-height:1; cursor:default; }
+.lanterns .wall:not(.first-row,.first-column) { border-color:#ffffff2e; }
+.lanterns .wall.hint-context { box-shadow:inset 0 0 0 4px #f2c44e; }
+.lanterns .wall.right { color:#9fc7ae; }
+.lanterns .cell svg:not(.mark) { display:none; }
+.lanterns .cell.is-lantern svg:not(.mark) { display:block; width:80%; height:80%; animation:lantern-in .18s ease-out; }
+.lanterns .glass { fill:#fff8dc; }
+.lanterns .frame { fill:#6b4d17; }
+.lanterns .handle { fill:none; stroke:#6b4d17; stroke-width:1.5; }
+.lanterns .flame { fill:#d9822b; }
+@keyframes lantern-in { from { transform:scale(.6); } }
+.lanterns .clash .frame { fill:var(--clash); }
+.lanterns .clash .handle { stroke:var(--clash); }
+.lanterns .wall.clash { color:#ffc9bd; }
+.lanterns .wall.clash::after { border-color:#ffc9bd; }
+/* The line of sight between two lanterns that see each other. */
+.lanterns .glare-across::before { content:""; position:absolute; inset:calc(50% - 2px) 0 auto; border-top:4px dashed var(--clash); }
+.lanterns .glare-down::before { content:""; position:absolute; inset:0 auto 0 calc(50% - 2px); border-left:4px dashed var(--clash); }
+@media (prefers-reduced-motion:reduce) {
+  .lanterns .floor { transition:none; }
+  .lanterns .cell.is-lantern svg:not(.mark) { animation:none; }
+}
+@media (forced-colors:active) {
+  .lanterns .wall { forced-color-adjust:none; background:CanvasText; color:Canvas; }
+  .lanterns .wall.hint-context::before { display:none; }
+  .lanterns .frame { fill:CanvasText; }
+  .lanterns .handle { stroke:CanvasText; }
+  .lanterns .lit { outline:3px dotted CanvasText; outline-offset:-6px; }
+}

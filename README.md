@@ -711,14 +711,21 @@ retain their older base schedule and need an updated app for the daily mix.
 
 ## Web puzzle and press pages
 
-`/play/` is a free daily Star Battle in the browser: `play/index.html`,
-`play.css`, `play.js` and `puzzles.json`. The player's local date chooses the
-board, and the 365 boards then repeat. `puzzles.json` has no solutions, and no
-board is one of the app's own. Today's progress and the count of days in a row
-stay in the browser's local storage: the page sets no cookie and sends nothing.
-Puzzle #1 was on 22 December 2026. After solving, Share opens the phone's share
-sheet or copies the result. The message shows the board's colours, never the
-stars. `share.png` is the picture that messaging apps show for the link.
+`/play/` is a free daily logic puzzle in the browser, a different game each day.
+The puzzle of the day comes from our server: the page asks
+`/api/daily-puzzle?date=YYYY-MM-DD` on the same site with the player's local date.
+`page.js` and `page.css` are the page, `kit.js` has shared parts, and each game
+has one script and one stylesheet in `play/games/`
+([how a game fits in](play/games/README.md)). `offline.js` lets a started game
+survive a reload without a connection. `play.js` and `play.css` only tell a
+browser that still holds the old page to reload.
+
+Everybody has the same puzzle on the same date. Puzzle #1 was on 22 December 2026.
+Today's puzzle and progress, those of the days next to it, and the count of days in a
+row stay in the browser's local storage. The page sets no cookie and sends nothing but the date. After
+solving, Share opens the phone's share sheet or copies the result. The message
+shows the start of the puzzle, never the answer. `share.png` is the picture that
+messaging apps show for the link.
 
 `/press/` has facts, a short description, the app icon and four images.
 
@@ -728,11 +735,7 @@ site alone. Keep these pages free of inline scripts, inline styles and
 third-party files. A new file is published only after it is added to the lists
 in `scripts/build.py`.
 
-Check the boards after any change; this needs only Python:
-
-```sh
-python3 scripts/validate_web_puzzles.py
-```
+No puzzles belong in this repository; a test checks that none are published.
 
 ## Validate and publish
 

@@ -1,0 +1,27 @@
+/* Colour Links. The grid and hints come from page.css. The colours are in the order of COLOURS in colour-links.js. */
+.colour-links { position:relative; background:#fffefa; }
+.colour-links .cell { border:0; }
+.colour-links .paths { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.colour-links .lines { fill:none; stroke:#2d473c2b; stroke-width:1px; vector-effect:non-scaling-stroke; }
+.colour-links .tint { fill:var(--link-colour); opacity:.2; }
+.colour-links .way { fill:none; stroke:var(--link-colour); stroke-width:.27; stroke-linecap:round; stroke-linejoin:round; }
+.colour-links .end { fill:var(--link-colour); }
+.colour-links .idea { opacity:.45; }
+.colour-links .ring { fill:none; stroke:var(--link-colour); stroke-width:.06; }
+.colour-links .dot { display:grid; place-items:center; width:64%; aspect-ratio:1; border-radius:50%; background:var(--link-colour); color:var(--link-text,#fff); font-size:calc(var(--square) * .36); font-weight:750; line-height:1; pointer-events:none; }
+.colour-links .link-0 { --link-colour:#c4453f; }
+.colour-links .link-1 { --link-colour:#3b72b8; }
+.colour-links .link-2 { --link-colour:#3f8552; }
+.colour-links .link-3 { --link-colour:#edc22e; --link-text:#3b3208; }
+.colour-links .link-4 { --link-colour:#8158ab; }
+.colour-links .link-5 { --link-colour:#ee8a35; --link-text:#3a1e05; }
+.colour-links .link-6 { --link-colour:#7b5038; }
+.colour-links .link-7 { --link-colour:#a9b3b1; --link-text:#1f2d27; }
+.colour-links .link-8 { --link-colour:#4fb7c4; --link-text:#0b2f34; }
+.colour-links .link-9 { --link-colour:#ee9abb; --link-text:#46142a; }
+.colour-links .link-10 { --link-colour:#a3c94a; --link-text:#26330a; }
+.colour-links .link-11 { --link-colour:#33405f; }
+.colour-links .hint-context { box-shadow:inset 0 0 0 100px #2d473c33; }
+@media (forced-colors:active) {
+  .colour-links .dot { forced-color-adjust:none; }
+}

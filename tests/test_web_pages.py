@@ -1,5 +1,4 @@
 from html.parser import HTMLParser
-import json
 from pathlib import Path
 import re
 import shutil
@@ -11,14 +10,41 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 STORE = "https://apps.apple.com/app/id6817787046"
+GAMES = (
+    "star-battle", "mini-sudoku", "jigsaw-sudoku", "picture-logic",
+    "colour-links", "train-tracks", "number-trail", "light-up",
+)
 PUBLISHED = {
-    "play": {"index.html", "play.css", "play.js", "puzzles.json", "share.png"},
+    "play": {
+        "index.html", "page.css", "page.js", "kit.js", "offline.js", "play.css", "play.js", "share.png",
+        *(f"games/{game}.{kind}" for game in GAMES for kind in ("js", "css")),
+    },
     "press": {
         "index.html", "press.css", "daily-pause-app-icon.png",
         "images/colour-links-puzzle.png", "images/colour-links-solved.png",
         "images/number-trail.png", "images/star-battle.png",
     },
 }
+
+
+# Puzzles come from our server. The public files hold none, and nothing that makes them.
+COMPILED = re.compile(r"dartProgram|dart2js|\bdart:|WebAssembly|sourceMappingURL", re.I)
+MAKES_PUZZLES = re.compile(r"generat|\bseed|seed\b|shuffl|solver|solutions?For|Math\.random|getRandomValues|crypto\.subtle", re.I)
+LISTS_PUZZLES = re.compile(r"""["'][A-Z]{16,}["']|(?:-?\d+\s*,\s*){15}-?\d+|["']kind["']\s*:""")
+FULL_DATE = re.compile(r"\b20\d\d-\d\d-\d\d\b")
+
+
+def puzzle_leaks(name, source):
+    """Says what in a file of the puzzle page belongs on our server only."""
+    found = [f"{what}: {match[0][:60]}" for what, rule in (
+        ("compiled code", COMPILED), ("makes puzzles", MAKES_PUZZLES), ("lists puzzles", LISTS_PUZZLES),
+    ) if (match := rule.search(source))]
+    # page.js names the day of puzzle #1. More dates would be a list of days.
+    if len(set(FULL_DATE.findall(source))) > (name == "page.js"):
+        found.append("lists days")
+    if len(source.encode()) > 60_000:
+        found.append("too large for a page of this site")
+    return found
 
 
 def response_headers(source, path):
@@ -88,29 +114,52 @@ class WebPagesTests(unittest.TestCase):
     def files(folder):
         return {path.relative_to(folder).as_posix() for path in folder.rglob("*") if path.is_file()}
 
-    def test_puzzle_file_passes_the_independent_validator(self):
-        result = subprocess.run([sys.executable, "scripts/validate_web_puzzles.py"],
-                                cwd=ROOT, capture_output=True, text=True)
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("exactly one solution: 365", result.stdout)
-
-    def test_puzzle_validator_rejects_a_changed_board(self):
-        data = json.loads((ROOT / "play/puzzles.json").read_text())
-        data["puzzles"][1] = data["puzzles"][0]
-        with tempfile.TemporaryDirectory() as directory:
-            changed = Path(directory) / "puzzles.json"
-            changed.write_text(json.dumps(data))
-            result = subprocess.run([sys.executable, "scripts/validate_web_puzzles.py", str(changed)],
-                                    cwd=ROOT, capture_output=True, text=True)
-        self.assertEqual(result.returncode, 1)
-        self.assertIn("same board as puzzle 0", result.stderr)
-
     def test_build_publishes_only_the_listed_play_and_press_files(self):
         for folder, expected in PUBLISHED.items():
             with self.subTest(folder=folder):
                 self.assertEqual(self.files(self.output / folder), expected)
                 for name in expected:
                     self.assertEqual((self.output / folder / name).read_bytes(), (ROOT / folder / name).read_bytes())
+
+    def test_no_puzzles_and_nothing_that_makes_them_is_published(self):
+        for path in self.output.rglob("*"):
+            if not path.is_file():
+                continue
+            name = path.relative_to(self.output).as_posix()
+            with self.subTest(file=name):
+                self.assertNotIn(path.suffix, {".dart", ".wasm", ".map", ".ts", ".jsonl", ".gz", ".zip"})
+                if path.suffix != ".png":
+                    self.assertIsNone(COMPILED.search(path.read_text()))
+                if path.suffix == ".js" and name != "versions.js":
+                    self.assertTrue(name.startswith("play/"), name)
+        for name in PUBLISHED["play"] - {"share.png"}:
+            with self.subTest(file=f"play/{name}"):
+                self.assertIn(Path(name).suffix, {".html", ".css", ".js"})
+                self.assertEqual(puzzle_leaks(name, (self.output / "play" / name).read_text()), [])
+
+    def test_the_repository_holds_no_puzzle_lists_or_compiled_code(self):
+        files = [path.relative_to(ROOT) for folder in ("play", "scripts", "tests") for path in (ROOT / folder).rglob("*")
+                 if path.is_file() and "__pycache__" not in path.parts]
+        self.assertEqual([str(path) for path in files if path.suffix in {".dart", ".wasm", ".map", ".jsonl"}], [])
+        self.assertEqual({str(path) for path in files if path.parts[0] == "play" and path.suffix not in {".html", ".css", ".js", ".png"}},
+                         {"play/games/README.md"})
+
+    def test_the_puzzle_check_notices_what_must_stay_private(self):
+        for name, source in {
+            "compiled code": "(function dartProgram(){})()",
+            "binary code": "WebAssembly.instantiateStreaming(fetch('/play/x'))",
+            "a generator": "export function generateBoard(size) {}",
+            "a seed": "const seed = 'example';",
+            "a solver": "import {solver} from './x.js';",
+            "random boards": "cells[Math.floor(Math.random() * 9)] = 1;",
+            "a region map": "const board = 'AAAABBBBCCCCDDDD';",
+            "a number list": f"const givens = {[1, 2, 3, 4] * 4};",
+            "a puzzle": '{"v":1,"kind":"example"}',
+            "a calendar": "const days = {'2031-01-01': 1, '2031-01-02': 2};",
+        }.items():
+            with self.subTest(leak=name):
+                self.assertNotEqual(puzzle_leaks("page.js", source), [])
+        self.assertEqual(puzzle_leaks("page.js", "const FIRST_DAY = '2031-01-01'; // puzzle #1"), [])
 
     def test_each_page_has_its_own_strict_content_security_policy(self):
         closed = {"default-src": "'none'", "style-src": "'self'", "img-src": "'self'",
@@ -127,8 +176,8 @@ class WebPagesTests(unittest.TestCase):
                 self.assertEqual(headers["x-content-type-options"], "nosniff")
         self.assertNotIn("script-src", response_headers(self.headers, "/")["content-security-policy"])
 
-    def test_browsers_check_for_changed_puzzles_on_every_visit(self):
-        for path in ("/play/", "/play/play.js", "/play/play.css", "/play/puzzles.json"):
+    def test_browsers_check_for_a_changed_page_on_every_visit(self):
+        for path in ("/play/", "/play/page.js", "/play/page.css", "/play/kit.js", "/play/offline.js", "/play/play.js", "/play/games/light-up.js", "/play/games/light-up.css"):
             with self.subTest(path=path):
                 self.assertEqual(response_headers(self.headers, path)["cache-control"], "public, max-age=0, must-revalidate")
         for path in ("/press/daily-pause-app-icon.png", "/press/images/star-battle.png"):
@@ -153,7 +202,25 @@ class WebPagesTests(unittest.TestCase):
     def test_play_page_has_one_app_store_button(self):
         source = (self.output / "play/index.html").read_text()
         self.assertEqual(Page(source).links.count(STORE), 1)
-        self.assertIn("Get all eight games", source)
+        self.assertIn("Get the iPhone app", source)
+
+    def test_the_site_offers_one_free_puzzle_a_day_with_a_different_game(self):
+        play, home = ((self.output / route).read_text() for route in ("play/index.html", "index.html"))
+        self.assertIn("A Different Game Every Day", re.search(r"<title>(.*?)</title>", play)[1])
+        self.assertRegex(re.search(r'name="description" content="(.*?)"', play)[1], r"^Play a free logic puzzle .*different game every day")
+        self.assertIn("A different game every day", home)
+
+    def test_every_game_has_a_short_rule_line_and_the_page_knows_its_files(self):
+        page = (self.output / "play/page.js").read_text()
+        self.assertEqual(set(re.findall(r"\w+: '([a-z-]+)'", re.search(r"const GAMES = \{(.*?)\}", page, re.S)[1])), set(GAMES))
+        for game in GAMES:
+            source = (self.output / f"play/games/{game}.js").read_text()
+            with self.subTest(game=game):
+                rule = re.search(r"^ +rule: '(.*)',$", source, re.M)[1]
+                self.assertLessEqual(len(rule.replace("\\u00a0", " ").split()), 10, rule)
+                tip = re.search(r"^ +tip: '(.*)',$", source, re.M)
+                if tip:
+                    self.assertLessEqual(len(tip[1].split()), 10, tip[1])
 
     def test_play_board_shows_words_until_the_puzzle_is_ready(self):
         source = (self.output / "play/index.html").read_text()
@@ -165,6 +232,7 @@ class WebPagesTests(unittest.TestCase):
         picture = (self.output / "play/share.png").read_bytes()
         self.assertEqual(picture[:8], b"\x89PNG\r\n\x1a\n")
         self.assertEqual((int.from_bytes(picture[16:20], "big"), int.from_bytes(picture[20:24], "big")), (1200, 630))
+        self.assertLess(len(picture), 40_000)
 
     def test_play_page_stays_short_on_words(self):
         source = (self.output / "play/index.html").read_text()
@@ -172,7 +240,11 @@ class WebPagesTests(unittest.TestCase):
         self.assertLessEqual(len(re.sub(r"<[^>]+>", " ", body).split()), 70)
 
     def test_pages_use_the_support_address_and_have_no_work_notes(self):
-        for route in ("index.html", "play/index.html", "press/index.html"):
+        # The puzzle page only links the support page.
+        play = (self.output / "play/index.html").read_text()
+        self.assertIn("/support/", Page(play).links)
+        self.assertNotRegex(play, r"@versava|<!--")
+        for route in ("index.html", "press/index.html"):
             source = (self.output / route).read_text()
             with self.subTest(route=route):
                 mail = [link for link in Page(source).links if link.startswith("mailto:")]
