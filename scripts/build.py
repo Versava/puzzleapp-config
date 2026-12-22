@@ -13,6 +13,11 @@ from validate_release_policy import load_index
 
 ROOT = Path(__file__).resolve().parent.parent
 PLAY_FILES = ("play/index.html", "play/play.css", "play/play.js", "play/puzzles.json")
+PRESS_FILES = (
+    "press/index.html", "press/press.css", "press/daily-pause-app-icon.png",
+    "press/images/colour-links-puzzle.png", "press/images/colour-links-solved.png",
+    "press/images/star-battle.png", "press/images/number-trail.png",
+)
 load(ROOT / "manifest.json")
 load_client_release(ROOT / "client-release.json")
 load(ROOT / "internal/manifest.json")
@@ -35,7 +40,7 @@ if OUTPUT.exists():
 OUTPUT.mkdir()
 for name in ("manifest.json", "manifest.schema.json", "legal-info.schema.json", "client-release.json", "client-support.json", "index.html", "404.html", "_headers", "styles.css", "brand.svg"):
     shutil.copyfile(ROOT / name, OUTPUT / name)
-for name in PLAY_FILES:
+for name in PLAY_FILES + PRESS_FILES:
     (OUTPUT / name).parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(ROOT / name, OUTPUT / name)
 if app_ads is not None:
