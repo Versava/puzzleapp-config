@@ -85,6 +85,7 @@
 }
 @media (max-width:540px) {
   .site-header { position:static; }
+  .site-header .header-inner { min-height:62px; padding-top:0; }
   .play { width:calc(100% - 1.5rem); padding-block:1.2rem 2.5rem; }
   .play-layout { gap:.8rem; }
   .rules { margin-top:.4rem; font-size:.95rem; }
