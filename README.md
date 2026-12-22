@@ -709,6 +709,26 @@ retain their older base schedule and need an updated app for the daily mix.
 - Started puzzles keep their exact question snapshots and progress.
 - Rollbacks and changes to existing assignments are rejected by the client.
 
+## Web puzzle page
+
+`/play/` is a free daily Star Battle in the browser: `play/index.html`,
+`play.css`, `play.js` and `puzzles.json`. The player's local date chooses the
+board, and the 365 boards then repeat. `puzzles.json` has no solutions, and no
+board is one of the app's own. Progress stays in the browser's local storage:
+the page sets no cookie and sends nothing.
+
+`_headers` gives `/play/` its own Content-Security-Policy, because it is the
+only page besides `/versions/` that runs a script and fetches data, both from
+this site alone. Keep it free of inline scripts, inline styles and third-party
+files. A new file is published only after it is added to `PLAY_FILES` in
+`scripts/build.py`.
+
+Check the boards after any change; this needs only Python:
+
+```sh
+python3 scripts/validate_web_puzzles.py
+```
+
 ## Validate and publish
 
 Python 3.12 or newer and Git are sufficient; no third-party Python packages are
@@ -726,8 +746,8 @@ mainline manifests from the explicit revision-2 development checkpoint
 strict overlap immutability was introduced. All commits since it remain checked,
 including hidden rewrites followed by unrelated commits. Without `--baseline-ref`,
 the gate checks the entire history. The static build publishes the explicit
-configuration files, public HTML pages, stylesheet, brand SVG and validated
-legal edition resources into `dist/`. No application source, puzzle answers,
+configuration files, public HTML pages, stylesheet, brand SVG, the listed `play/`
+files and validated legal edition resources into `dist/`. No application source, puzzle answers,
 server functions, private deployment files, or credentials are copied. Preview
 the built output locally with:
 
@@ -735,8 +755,8 @@ the built output locally with:
 python3 -m http.server 8000 --directory dist
 ```
 
-The global security policy permits only same-origin CSS and images in addition
-to its existing `default-src 'none'`, frame and base restrictions. Manifest CORS,
+The global security policy, used by every page without its own policy, permits
+only same-origin CSS and images in addition to its existing `default-src 'none'`, frame and base restrictions. Manifest CORS,
 ETag exposure and cache rules remain unchanged.
 
 For the owner's explicit September 30 active-development starting-generator reset,

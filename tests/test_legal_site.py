@@ -70,9 +70,8 @@ class LegalSiteTests(unittest.TestCase):
             shutil.copyfile(ROOT / name, self.root / name)
         if (ROOT / "app-ads.txt").is_file():
             shutil.copyfile(ROOT / "app-ads.txt", self.root / "app-ads.txt")
-        shutil.copytree(ROOT / "legal", self.root / "legal")
-        shutil.copytree(ROOT / "scripts", self.root / "scripts")
-        shutil.copytree(ROOT / "internal", self.root / "internal")
+        for name in ("legal", "scripts", "internal", "play"):
+            shutil.copytree(ROOT / name, self.root / name)
         self.current, self.editions = load_editions(self.root)
         self.edition = self.current["betaEdition"]
 
@@ -676,6 +675,7 @@ class LegalSiteTests(unittest.TestCase):
             "beta/index.html", "beta/terms/index.html", "beta/privacy/index.html",
             "terms/index.html", "privacy/index.html", "support/index.html", "legal/index.html", "versions/index.html",
             "legal/v1/public.json", "legal/v1/beta.json",
+            "play/index.html", "play/play.css", "play/play.js", "play/puzzles.json",
         }
         if (ROOT / "app-ads.txt").is_file():
             expected.add("app-ads.txt")
@@ -1099,7 +1099,9 @@ class LegalSiteTests(unittest.TestCase):
         for path in output.rglob("*.html"):
             page = Page(path.read_text())
             with self.subTest(page=path.relative_to(output)):
-                self.assertFalse(set(page.tags) & {"script", "iframe", "form", "input", "button"})
+                # Only the puzzle page runs a script and has buttons.
+                allowed = {"script", "button"} if path == output / "play/index.html" else set()
+                self.assertFalse(set(page.tags) & {"script", "iframe", "form", "input", "button"} - allowed)
                 self.assertFalse(any(name.startswith("on") for name in page.attributes))
                 for target in page.targets:
                     uri = urlsplit(target)
@@ -1107,7 +1109,7 @@ class LegalSiteTests(unittest.TestCase):
                         self.assertIn(uri.scheme, {"https", "mailto"})
                         if uri.scheme == "https":
                             if uri.netloc != "puzzle.versava.net":
-                                if path == output / "index.html":
+                                if path.relative_to(output).as_posix() in ("index.html", "play/index.html"):
                                     public = load_client_support(self.root / "client-support.json")
                                     self.assertEqual(target, public["ios"]["updateUrl"])
                                 else:
