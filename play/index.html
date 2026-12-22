@@ -3,13 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Play a free Star Battle puzzle online, with a new one every day. No sign-up needed. Place the stars so that no two touch, and ask for a hint when you are stuck.">
-  <title>Star Battle Puzzle Online: Free Every Day | Daily Pause</title>
+  <meta name="description" content="Play a free logic puzzle in your browser, with a different game every day: Mini Sudoku, Star Battle, Colour Links and more. The same puzzle for everybody.">
+  <title>Free Daily Logic Puzzle: A Different Game Every Day | Daily Pause</title>
   <link rel="canonical" href="https://puzzle.versava.net/play/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Daily Pause">
+  <meta property="og:url" content="https://puzzle.versava.net/play/">
+  <meta property="og:title" content="Today’s puzzle">
+  <meta property="og:description" content="A free logic puzzle, a different game every day. Can you beat your friends?">
+  <meta property="og:image" content="https://puzzle.versava.net/play/share.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Four small puzzle boards beside the words “Today’s puzzle”">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/brand.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/styles.css">
-  <link rel="stylesheet" href="/play/play.css">
-  <script src="/play/play.js" defer></script>
+  <link rel="stylesheet" href="/play/page.css">
+  <script type="module" src="/play/page.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -19,56 +29,52 @@
     </div>
   </header>
   <main id="main" class="play">
-    <div class="play-layout">
+    <div class="play-layout waiting">
       <div class="intro">
-        <p id="new-day" class="new-day" hidden><span>New puzzle ready.</span> <button id="new-day-button" class="tool" type="button">Play it</button></p>
-        <h1>Star Battle <span id="puzzle-date" class="date"></span></h1>
-        <p id="rules" class="rules">1 star per row, column and colour. No touching.</p>
+        <p id="new-day" class="new-day" hidden><span id="new-day-text" role="status">New puzzle ready.</span> <button id="new-day-button" class="tool" type="button">Play it</button></p>
+        <h1><span id="game-name">Today’s puzzle</span> <span id="puzzle-date" class="date"></span></h1>
+        <p id="rules" class="rules">A different game every day.</p>
       </div>
       <div class="board-area">
-        <div id="board" class="board" aria-describedby="keys-help"><p class="loading">Loading… Nothing here? Reload the page.</p></div>
+        <div id="board" class="board"><p class="loading">Loading…</p></div>
         <noscript><p class="problem">Please turn on JavaScript to play here.</p></noscript>
         <div id="problem" class="problem" role="alert" hidden>
-          <p id="problem-text">The puzzle didn’t load. Are you online?</p>
+          <p id="problem-text">The puzzle didn’t load. Please try again.</p>
           <button id="retry" class="tool" type="button">Try again</button>
         </div>
       </div>
       <div class="below">
         <div id="controls" class="controls waiting">
+          <div id="message" class="message">
+            <p id="message-text"></p>
+            <button id="apply-hint" class="tool apply" type="button" hidden>Do it</button>
+          </div>
+          <div id="extras"></div>
           <div class="tools" role="group" aria-label="Puzzle tools">
             <button id="undo" class="tool" type="button">Undo</button>
             <button id="clear" class="tool" type="button">Clear</button>
             <button id="hint" class="tool" type="button">Hint</button>
           </div>
-          <div id="message" class="message">
-            <p id="message-text">Tap for ✕. Tap again for ★.</p>
-            <button id="apply-hint" class="tool apply" type="button" hidden>Do it</button>
-          </div>
         </div>
         <section id="done" class="done" aria-labelledby="done-title" hidden>
           <h2 id="done-title" tabindex="-1">Solved!</h2>
-          <p id="done-time"></p>
+          <p id="done-stats" class="stats" role="img"></p>
+          <button id="share" class="tool share" type="button">Share</button>
         </section>
         <aside class="app-card" aria-label="The Daily Pause app">
-          <a class="store-link" href="https://apps.apple.com/app/id6817787046">Get all eight games <span aria-hidden="true">↗</span></a>
+          <a class="store-link" href="https://apps.apple.com/app/id6817787046">Get the iPhone app <span aria-hidden="true">↗</span></a>
           <p class="store-note">Free, with ads and in-app purchases</p>
           <p id="next-puzzle" class="next-puzzle" hidden></p>
         </aside>
       </div>
       <p id="live" class="visually-hidden" role="status"></p>
     </div>
-    <details class="how-to">
+    <details id="how-to" class="how-to" hidden>
       <summary>How to play</summary>
-      <ul>
-        <li>Put 1 star in every row, column and colour.</li>
-        <li>Stars can’t touch, not even at the corners.</li>
-        <li>✕ means “no star here”. Drag sideways to mark a few at once.</li>
-        <li>Keyboard: arrows to move, S for ★, X for ✕.</li>
-        <li>No account. Your progress stays in this browser.</li>
-      </ul>
+      <ul id="how-to-list"></ul>
     </details>
-    <p id="keys-help" class="visually-hidden">Use the arrow keys to move and Space or Enter to change a square. S places a star, X places a mark and Backspace clears the square.</p>
+    <p id="keys-help" class="visually-hidden"></p>
   </main>
-  <footer class="site-footer"><div class="footer-inner"><p>Daily Pause by Versava Limited · © 2026</p><nav class="footer-nav" aria-label="Footer"><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a><a href="/support/">Support</a><!--email_off--><a href="mailto:support@versava.net">support@versava.net</a><!--/email_off--></nav></div></footer>
+  <footer class="site-footer"><div class="footer-inner"><p>Daily Pause by Versava Limited · © 2026</p><nav class="footer-nav" aria-label="Footer"><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a><a href="/support/">Support</a></nav></div></footer>
 </body>
 </html>

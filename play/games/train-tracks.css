@@ -1,0 +1,32 @@
+/* Train Tracks. The grid, hints and clashes come from page.css. */
+.track-field { position:relative; width:100%; margin-inline:auto; container-type:inline-size; }
+.track-field > * { position:absolute; }
+.track-field .station { cursor:pointer; touch-action:pinch-zoom; overflow:visible; }
+.track-field .sign { fill:var(--ink); }
+.track-field .train-front { fill:#fffefa; }
+.track-field .train-legs { stroke:#fffefa; stroke-width:4; stroke-linecap:round; }
+.track-field .total { display:grid; place-items:center; font-size:calc(var(--unit) * .27); font-weight:700; line-height:1; color:var(--ink); }
+.track-field .total span { display:grid; place-items:center; width:1.55em; height:1.55em; border:.1em solid transparent; border-radius:50%; }
+.track-field .right span { background:var(--sage); color:#fff; }
+.track-field .over span { background:none; color:var(--clash); border:.12em dashed var(--clash); border-radius:.3em; }
+
+.train-tracks .cell { background:#fffefa; }
+.train-tracks .required { background:#f6dc8c; }
+.train-tracks .tracks { position:absolute; inset:0; width:100%; height:100%; z-index:3; pointer-events:none; }
+.track-field .bed { fill:none; stroke:#dfe5d6; stroke-width:54; }
+.track-field .sleepers { fill:none; stroke:#a9825a; stroke-width:44; stroke-dasharray:4 6; stroke-dashoffset:-3; }
+.track-field .rails { fill:none; stroke:#40544c; stroke-width:5; }
+.track-field .end { fill:#f2c44e; stroke:#40544c; stroke-width:4; }
+.track-field .guide { fill:none; }
+.track-field .car { fill:#b67856; stroke:#fffefa; stroke-width:3; }
+.track-field .engine { fill:#9b5144; }
+/* Where the board stands beside the words, all of it must fit the height. */
+@media (min-width:860px),(min-width:560px) and (max-height:500px) {
+  .track-field { width:var(--fit); }
+}
+@media (forced-colors:active) {
+  .track-field .bed { stroke:none; }
+  .track-field .sleepers,.track-field .rails { stroke:CanvasText; }
+  .track-field .right span { border:.1em solid CanvasText; }
+  .train-tracks .required { outline:3px dotted CanvasText; outline-offset:-6px; }
+}

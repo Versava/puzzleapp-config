@@ -675,7 +675,11 @@ class LegalSiteTests(unittest.TestCase):
             "beta/index.html", "beta/terms/index.html", "beta/privacy/index.html",
             "terms/index.html", "privacy/index.html", "support/index.html", "legal/index.html", "versions/index.html",
             "legal/v1/public.json", "legal/v1/beta.json",
-            "play/index.html", "play/play.css", "play/play.js", "play/puzzles.json",
+            "play/index.html", "play/page.css", "play/page.js", "play/kit.js", "play/offline.js", "play/play.css", "play/play.js", "play/share.png",
+            *(f"play/games/{game}.{kind}" for kind in ("js", "css") for game in (
+                "star-battle", "mini-sudoku", "jigsaw-sudoku", "picture-logic",
+                "colour-links", "train-tracks", "number-trail", "light-up",
+            )),
             "press/index.html", "press/press.css", "press/daily-pause-app-icon.png",
             "press/images/colour-links-puzzle.png", "press/images/colour-links-solved.png",
             "press/images/number-trail.png", "press/images/star-battle.png",

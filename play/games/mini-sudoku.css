@@ -1,0 +1,10 @@
+/* Numbers on a sudoku board. The grid, buttons, hints and clashes come from page.css. */
+.sudoku .cell { background:#fffefa; color:var(--link); font-size:calc(var(--square) * .52); font-weight:600; line-height:1; }
+.sudoku .given { background:var(--panel); color:var(--ink); font-weight:750; }
+.sudoku .same { background:#f6e6b8; }
+.sudoku .chosen { background:#f6e6b8; box-shadow:inset 0 0 0 3px var(--sage); }
+.sudoku .chosen.hint-target { box-shadow:none; }
+.sudoku .clash { color:var(--clash); }
+@media (forced-colors:active) {
+  .sudoku .chosen { outline:3px solid Highlight; outline-offset:-4px; }
+}
