@@ -29,9 +29,9 @@
 .cell:focus { outline:none; }
 .cell:focus-visible { outline:3px solid var(--ink); outline-offset:-4px; border-radius:6px; z-index:2; }
 .board[data-input="pointer"] .cell:focus-visible { outline:none; }
-.tone-0 { background:#d3e7d8; } .tone-1 { background:#f6e6b8; } .tone-2 { background:#d2e2f0; } .tone-3 { background:#f4d8c5; }
-.tone-4 { background:#e3dbf0; } .tone-5 { background:#c6e6e2; } .tone-6 { background:#f4d6de; } .tone-7 { background:#e6e3c6; }
-.tone-8 { background:#dfe2e2; } .tone-9 { background:#deecb9; }
+.tone-0 { background:#d3e7d8; } .tone-1 { background:#f6e6b8; } .tone-2 { background:#d2e2f0; } .tone-3 { background:#f7cfae; }
+.tone-4 { background:#e3dbf0; } .tone-5 { background:#f3c4d3; } .tone-6 { background:#fffefa; } .tone-7 { background:#e6e3c6; }
+.tone-8 { background:#dfe2e2; } .tone-9 { background:#c6e6e2; }
 
 .cell svg { display:none; pointer-events:none; grid-area:1/1; }
 .cell .star { width:68%; height:68%; fill:var(--star); }

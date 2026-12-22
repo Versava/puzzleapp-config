@@ -7,9 +7,9 @@
   const PAGE_URL = 'https://puzzle.versava.net/play/';
   const FIRST_DAY = '2026-12-22'; // puzzle #1
   const EMPTY = 0, MARK = 1, STAR = 2;
-  const TONES = ['green', 'yellow', 'blue', 'peach', 'lilac', 'teal', 'pink', 'sand', 'grey', 'lime'];
-  // The same colours for a shared result. Today's boards never need the last three.
-  const SQUARES = ['🟩', '🟨', '🟦', '🟧', '🟪', '⬜', '🟥', '🟫', '⬛', '⬛'];
+  const TONES = ['green', 'yellow', 'blue', 'peach', 'lilac', 'pink', 'white', 'sand', 'grey', 'teal'];
+  // The same colours for a shared result. The boards have at most seven regions.
+  const SQUARES = ['🟩', '🟨', '🟦', '🟧', '🟪', '🟥', '⬜', '🟫', '⬛', '🔳'];
 
   // ---------------------------------------------------------------- Puzzle
 
@@ -397,6 +397,8 @@
   function save() {
     // An older board left open must never replace today's saved progress.
     if (!game || game.day !== dayKey(new Date())) return;
+    // Nor may another tab's unfinished board replace a solved one.
+    if (!game.solved && restore(game.puzzle, game.day).solved) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({day: game.day, regions: game.puzzle.text, stars: game.puzzle.stars,
         cells: game.cells.join(''), elapsed: Math.round(elapsed()), hints: game.hints}));
@@ -427,7 +429,8 @@
       const {last, days} = JSON.parse(localStorage.getItem(STREAK_KEY));
       if (!/^\d{4}-\d{2}-\d{2}$/.test(last) || !Number.isInteger(days) || days < 1) return {gap: Infinity, days: 0};
       const gap = dayOf(day) - dayOf(last);
-      return {gap, days: gap === 0 || gap === 1 ? days : 0};
+      // -1: yesterday's board, finished in an old tab or after flying west.
+      return {gap, days: gap >= -1 && gap <= 1 ? days : 0};
     } catch {
       return {gap: Infinity, days: 0};
     }
@@ -436,7 +439,6 @@
   /** Counts a solved day once, also when its board is opened again. */
   function countDay(day) {
     const {gap, days} = readStreak(day);
-    // A gap of -1 is yesterday's board, finished after today's in another tab.
     if (gap === 0 || gap === -1) return Math.max(1, days);
     try {
       localStorage.setItem(STREAK_KEY, JSON.stringify({last: day, days: days + 1}));
@@ -526,13 +528,19 @@
       (cells.includes(STAR) ? `★ ${cells.filter(value => value === STAR).length} of ${puzzle.size * puzzle.stars}` : 'Tap for ✕. Tap again for ★.');
     if (solved) {
       drawDate();
-      $('done-stats').textContent = statsLine();
-      $('done-stats').setAttribute('aria-label', spokenStats());
+      const stats = $('done-stats'); // missing for a moment while a new version goes live
+      if (stats) {
+        stats.textContent = statsLine();
+        stats.setAttribute('aria-label', spokenStats());
+      }
     }
     return clashes;
   }
 
-  const statsLine = () => `⏱️ ${clockTime(game.elapsed)}  💡 ${game.hints}  🔥 ${game.streak}`;
+  // No-break spaces (\u00a0) keep each picture beside its words.
+  const statsLine = () => [`⏱️\u00a0${clockTime(game.elapsed)}`,
+    game.hints ? `💡\u00a0${plural(game.hints, 'hint').replace(' ', '\u00a0')}` : '✨\u00a0No\u00a0hints',
+    ...(game.streak > 1 ? [`🔥\u00a0${game.streak}\u00a0days`] : [])].join('  ');
   const spokenStats = () => `${capital(spokenTime(game.elapsed))}, ${game.hints ? plural(game.hints, 'hint') : 'no hints'}, ${plural(game.streak, 'day')} in a row.`;
 
   /** The result as a message to send. It shows the board, never the stars. */
@@ -540,7 +548,8 @@
     const {size, regionOf, tones} = game.puzzle;
     const rows = Array.from({length: size}, (_, row) =>
       regionOf.slice(row * size, (row + 1) * size).map(region => SQUARES[tones[region]]).join(''));
-    return [`Star Battle ${puzzleNumber(game.day)}`.trim(), statsLine(), '', ...rows, '', `Your turn 👉 ${PAGE_URL}`].join('\n');
+    return [`Star Battle ${puzzleNumber(game.day)}`.trim(), statsLine().replaceAll('\u00a0', ' '), '', ...rows, '',
+      `Beat ${clockTime(game.elapsed)}? 👉 ${PAGE_URL}`].join('\n');
   }
 
   async function copy(text) {
@@ -571,7 +580,8 @@
         await navigator.share({text});
         return;
       } catch (error) {
-        if (error.name === 'AbortError') return; // closed without sending
+        // Closed without sending, or a second tap while the sheet opens.
+        if (error.name === 'AbortError' || error.name === 'InvalidStateError') return;
       }
     }
     const copied = await copy(text);
@@ -585,7 +595,13 @@
   function drawDate() {
     const [year, month, day] = game.day.split('-').map(Number);
     const date = new Date(year, month - 1, day).toLocaleDateString('en-GB', {day: 'numeric', month: 'long'});
-    $('puzzle-date').textContent = [game.streak && !game.solved ? `🔥 ${game.streak}` : '', date, puzzleNumber(game.day)].filter(Boolean).join(' · ');
+    $('puzzle-date').textContent = [date, puzzleNumber(game.day)].filter(Boolean).join(' · ');
+    if (game.solved || game.streak < 2) return;
+    const streak = document.createElement('span');
+    streak.setAttribute('role', 'img');
+    streak.setAttribute('aria-label', `${game.streak} days in a row`);
+    streak.textContent = `🔥 ${game.streak} days`;
+    $('puzzle-date').prepend(streak, ' · ');
   }
 
   /** Changes cells as one step that Undo can take back. */
@@ -754,7 +770,7 @@
   });
 
   $('undo').addEventListener('click', undo);
-  $('share').addEventListener('click', share);
+  $('share')?.addEventListener('click', share);
 
   $('clear').addEventListener('click', () => {
     if (game.cells.every(value => value === EMPTY)) return;
@@ -867,6 +883,11 @@
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { pauseClock(); save(); } else { checkDate(); runClock(); }
+  });
+  // Solved in another tab: show it here too.
+  window.addEventListener('storage', event => {
+    if (event.key === STORAGE_KEY && game && !game.solved && game.day === dayKey(new Date()) &&
+        restore(game.puzzle, game.day).solved) startToday();
   });
   window.addEventListener('pagehide', () => { pauseClock(); save(); });
   window.addEventListener('pageshow', () => { checkDate(); runClock(); });
