@@ -312,6 +312,13 @@ class LegalSiteTests(unittest.TestCase):
         self.assertIn("/beta/terms/", beta)
         self.assertIn("/beta/privacy/", beta)
 
+    def test_homepage_links_to_public_ios_listing(self):
+        home = (self.build() / "index.html").read_text()
+        ios = json.loads((ROOT / "releases/public.json").read_text())["ios"]
+        self.assertIn(ios["updateUrl"], Page(home).targets)
+        self.assertNotIn("no public App Store release", home)
+        self.assertIn(f'content="app-id={ios["updateUrl"].split("/id")[-1]}"', home)
+
     def test_current_public_product_and_legal_copy_has_no_testing_references(self):
         output = self.build()
         edition = self.current["publicEdition"]
@@ -1100,8 +1107,12 @@ class LegalSiteTests(unittest.TestCase):
                         self.assertIn(uri.scheme, {"https", "mailto"})
                         if uri.scheme == "https":
                             if uri.netloc != "puzzle.versava.net":
-                                self.assertEqual(path.relative_to(output).as_posix(), "versions/index.html")
-                                self.assertIn(target, update_urls)
+                                if path == output / "index.html":
+                                    public = load_client_support(self.root / "client-support.json")
+                                    self.assertEqual(target, public["ios"]["updateUrl"])
+                                else:
+                                    self.assertEqual(path.relative_to(output).as_posix(), "versions/index.html")
+                                    self.assertIn(target, update_urls)
                         continue
                     self.assertFalse(uri.netloc)
                     if uri.path:
