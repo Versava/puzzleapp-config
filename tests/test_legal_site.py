@@ -917,6 +917,11 @@ class LegalSiteTests(unittest.TestCase):
         self.assertIn("eligible covered dates are banked", public_terms)
         self.assertIn("combined prices require all specified currencies", public_terms)
         self.assertIn("Refunds remain subject to applicable law and provider procedures", public_terms)
+        # Cloudflare hides an unmarked address, and our security rule blocks
+        # the script that would show it again.
+        for path in output.rglob("*.html"):
+            unmarked = re.sub(r"<!--email_off-->.*?<!--/email_off-->", "", path.read_text(), flags=re.S)
+            self.assertNotRegex(unmarked, r"[\w.+-]+@[\w-]+\.\w", str(path.relative_to(output)))
         support = normalized((output / "support/index.html").read_text())
         self.assertIn("Request my data", support)
         self.assertIn("Account → Help &amp; about → Delete account", support)
