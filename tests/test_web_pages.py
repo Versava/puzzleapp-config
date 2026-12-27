@@ -1,5 +1,6 @@
 from html.parser import HTMLParser
 from pathlib import Path
+import os
 import re
 import shutil
 import subprocess
@@ -24,6 +25,7 @@ PUBLISHED = {
         "images/colour-links-puzzle.png", "images/colour-links-solved.png",
         "images/number-trail.png", "images/star-battle.png",
     },
+    "get": {"index.html", "get.css", "get.js", "qr.svg"},
 }
 
 
@@ -100,7 +102,7 @@ class WebPagesTests(unittest.TestCase):
         cls.addClassCleanup(temporary.cleanup)
         cls.root = Path(temporary.name) / "source"
         shutil.copytree(ROOT, cls.root, ignore=shutil.ignore_patterns(".git", "dist", "__pycache__"))
-        for folder in ("play", "press"):
+        for folder in PUBLISHED:
             (cls.root / folder / "private.txt").write_text("not a publication input")
         cls.output = cls.build(cls.root)
         cls.headers = (cls.output / "_headers").read_text()
@@ -114,7 +116,7 @@ class WebPagesTests(unittest.TestCase):
     def files(folder):
         return {path.relative_to(folder).as_posix() for path in folder.rglob("*") if path.is_file()}
 
-    def test_build_publishes_only_the_listed_play_and_press_files(self):
+    def test_build_publishes_only_the_listed_page_files(self):
         for folder, expected in PUBLISHED.items():
             with self.subTest(folder=folder):
                 self.assertEqual(self.files(self.output / folder), expected)
@@ -131,7 +133,7 @@ class WebPagesTests(unittest.TestCase):
                 if path.suffix != ".png":
                     self.assertIsNone(COMPILED.search(path.read_text()))
                 if path.suffix == ".js" and name != "versions.js":
-                    self.assertTrue(name.startswith("play/"), name)
+                    self.assertTrue(name.startswith("play/") or name == "get/get.js", name)
         for name in PUBLISHED["play"] - {"share.png"}:
             with self.subTest(file=f"play/{name}"):
                 self.assertIn(Path(name).suffix, {".html", ".css", ".js"})
@@ -167,6 +169,7 @@ class WebPagesTests(unittest.TestCase):
         for path, extra in {
             "/play/": {"script-src": "'self'", "connect-src": "'self'"},
             "/press/": {},
+            "/get/": {"script-src": "'self'"},
         }.items():
             with self.subTest(path=path):
                 headers = response_headers(self.headers, path)
@@ -177,7 +180,7 @@ class WebPagesTests(unittest.TestCase):
         self.assertNotIn("script-src", response_headers(self.headers, "/")["content-security-policy"])
 
     def test_browsers_check_for_a_changed_page_on_every_visit(self):
-        for path in ("/play/", "/play/page.js", "/play/page.css", "/play/kit.js", "/play/offline.js", "/play/play.js", "/play/games/light-up.js", "/play/games/light-up.css"):
+        for path in ("/play/", "/play/page.js", "/play/page.css", "/play/kit.js", "/play/offline.js", "/play/play.js", "/play/games/light-up.js", "/play/games/light-up.css", "/get/", "/get/get.js"):
             with self.subTest(path=path):
                 self.assertEqual(response_headers(self.headers, path)["cache-control"], "public, max-age=0, must-revalidate")
         for path in ("/press/daily-pause-app-icon.png", "/press/images/star-battle.png"):
@@ -186,7 +189,7 @@ class WebPagesTests(unittest.TestCase):
         self.assertNotIn("cache-control", response_headers(self.headers, "/press/"))
 
     def test_pages_use_only_published_local_files_and_nothing_inline(self):
-        for route in ("index.html", "play/index.html", "press/index.html"):
+        for route in ("index.html", "play/index.html", "press/index.html", "get/index.html"):
             page = Page((self.output / route).read_text())
             with self.subTest(route=route):
                 self.assertEqual(page.inline, [])
@@ -203,6 +206,35 @@ class WebPagesTests(unittest.TestCase):
         source = (self.output / "play/index.html").read_text()
         self.assertEqual(Page(source).links.count(STORE), 1)
         self.assertIn("Get the iPhone app", source)
+
+    def test_download_page_offers_the_app_store_and_the_browser_puzzle(self):
+        page = Page((self.output / "get/index.html").read_text())
+        self.assertEqual([page.links.count(target) for target in (STORE, "/play/")], [1, 1])
+
+    def test_download_page_sends_only_iphone_and_ipad_to_the_app_store(self):
+        script = """
+          const [source, userAgent, platform, touch] = process.argv.slice(1);
+          let gone = '';
+          new Function('navigator', 'location', 'document', source)(
+            {userAgent, platform, maxTouchPoints: Number(touch)},
+            {replace: (url) => { gone = url; }},
+            {querySelector: () => ({href: 'STORE'})});
+          process.stdout.write(gone);"""
+        node = os.environ.get("NODE_BIN") or shutil.which("node")
+        self.assertTrue(node, "Node.js is required for browser-runtime tests; set NODE_BIN if needed")
+        source = (self.output / "get/get.js").read_text()
+        for name, agent, platform, touch, expected in (
+            ("iPhone", "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X)", "iPhone", 5, "STORE"),
+            ("iPhone in an app", "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) Mobile/15E148 musical_ly BytedanceWebview", "iPhone", 5, "STORE"),
+            ("iPad as a Mac", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)", "MacIntel", 5, "STORE"),
+            ("iPad", "Mozilla/5.0 (iPad; CPU OS 18_5 like Mac OS X)", "iPad", 5, "STORE"),
+            ("Mac", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)", "MacIntel", 0, ""),
+            ("Android", "Mozilla/5.0 (Linux; Android 15; Pixel 9)", "Linux armv81", 5, ""),
+            ("Windows with a touch screen", "Mozilla/5.0 (Windows NT 10.0; Win64; x64)", "Win32", 10, ""),
+        ):
+            with self.subTest(device=name):
+                result = subprocess.run([node, "-e", script, "--", source, agent, platform, str(touch)], capture_output=True, text=True, check=True)
+                self.assertEqual(result.stdout, expected)
 
     def test_the_site_offers_one_free_puzzle_a_day_with_a_different_game(self):
         play, home = ((self.output / route).read_text() for route in ("play/index.html", "index.html"))

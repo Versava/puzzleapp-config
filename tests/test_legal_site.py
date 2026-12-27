@@ -70,7 +70,7 @@ class LegalSiteTests(unittest.TestCase):
             shutil.copyfile(ROOT / name, self.root / name)
         if (ROOT / "app-ads.txt").is_file():
             shutil.copyfile(ROOT / "app-ads.txt", self.root / "app-ads.txt")
-        for name in ("legal", "scripts", "internal", "play", "press"):
+        for name in ("legal", "scripts", "internal", "play", "press", "get"):
             shutil.copytree(ROOT / name, self.root / name)
         self.current, self.editions = load_editions(self.root)
         self.edition = self.current["betaEdition"]
@@ -683,6 +683,7 @@ class LegalSiteTests(unittest.TestCase):
             "press/index.html", "press/press.css", "press/daily-pause-app-icon.png",
             "press/images/colour-links-puzzle.png", "press/images/colour-links-solved.png",
             "press/images/number-trail.png", "press/images/star-battle.png",
+            "get/index.html", "get/get.css", "get/get.js", "get/qr.svg",
         }
         if (ROOT / "app-ads.txt").is_file():
             expected.add("app-ads.txt")
@@ -1111,8 +1112,8 @@ class LegalSiteTests(unittest.TestCase):
         for path in output.rglob("*.html"):
             page = Page(path.read_text())
             with self.subTest(page=path.relative_to(output)):
-                # Only the puzzle page runs a script and has buttons.
-                allowed = {"script", "button"} if path == output / "play/index.html" else set()
+                # Only the puzzle page has buttons. The download page runs one short script.
+                allowed = {"play/index.html": {"script", "button"}, "get/index.html": {"script"}}.get(path.relative_to(output).as_posix(), set())
                 self.assertFalse(set(page.tags) & {"script", "iframe", "form", "input", "button"} - allowed)
                 self.assertFalse(any(name.startswith("on") for name in page.attributes))
                 for target in page.targets:
@@ -1121,7 +1122,7 @@ class LegalSiteTests(unittest.TestCase):
                         self.assertIn(uri.scheme, {"https", "mailto"})
                         if uri.scheme == "https":
                             if uri.netloc != "puzzle.versava.net":
-                                if path.relative_to(output).as_posix() in ("index.html", "play/index.html", "press/index.html"):
+                                if path.relative_to(output).as_posix() in ("index.html", "play/index.html", "press/index.html", "get/index.html"):
                                     public = load_client_support(self.root / "client-support.json")
                                     self.assertEqual(target, public["ios"]["updateUrl"])
                                 else:

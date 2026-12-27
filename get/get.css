@@ -1,0 +1,11 @@
+/* The download page. Shared colours and buttons come from /styles.css. */
+.get { width:min(26rem,calc(100% - 2.5rem)); margin-inline:auto; padding-block:3rem; display:flex; flex-direction:column; align-items:center; text-align:center; }
+.app-icon { width:112px; height:112px; border-radius:25px; margin-bottom:1.4rem; }
+.get h1 { font-size:2.4rem; }
+.get-copy { margin:.7rem 0 1.5rem; font-size:1.1rem; color:var(--quiet); }
+.scan { margin-top:1.75rem; font-size:.85rem; color:var(--quiet); }
+.scan img { display:block; margin:0 auto; border-radius:12px; }
+.scan p { margin:.6rem 0 0; }
+.or { margin:2rem 0 .7rem; font-size:.95rem; color:var(--quiet); }
+/* A phone cannot scan itself. */
+@media (hover:none) { .scan { display:none; } }

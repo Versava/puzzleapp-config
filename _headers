@@ -83,3 +83,8 @@
 
 /press/*.png
   Cache-Control: public, max-age=86400
+
+/get/*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'
+  Cache-Control: public, max-age=0, must-revalidate
