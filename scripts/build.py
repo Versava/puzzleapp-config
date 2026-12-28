@@ -26,7 +26,10 @@ PRESS_FILES = (
     "press/images/colour-links-puzzle.png", "press/images/colour-links-solved.png",
     "press/images/star-battle.png", "press/images/number-trail.png",
 )
-GET_FILES = ("get/index.html", "get/get.css", "get/get.js", "get/qr.svg")
+GET_FILES = (
+    "get/index.html", "get/get.css", "get/get.js", "get/qr.svg", "get/app-store-badge.svg", "get/share.png",
+    "get/icon.webp", "get/number-trail.webp", "get/star-battle.webp", "get/colour-links.webp",
+)
 load(ROOT / "manifest.json")
 load_client_release(ROOT / "client-release.json")
 load(ROOT / "internal/manifest.json")

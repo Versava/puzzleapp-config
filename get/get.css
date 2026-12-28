@@ -1,11 +1,64 @@
-/* The download page. Shared colours and buttons come from /styles.css. */
-.get { width:min(26rem,calc(100% - 2.5rem)); margin-inline:auto; padding-block:3rem; display:flex; flex-direction:column; align-items:center; text-align:center; }
-.app-icon { width:112px; height:112px; border-radius:25px; margin-bottom:1.4rem; }
-.get h1 { font-size:2.4rem; }
-.get-copy { margin:.7rem 0 1.5rem; font-size:1.1rem; color:var(--quiet); }
-.scan { margin-top:1.75rem; font-size:.85rem; color:var(--quiet); }
-.scan img { display:block; margin:0 auto; border-radius:12px; }
-.scan p { margin:.6rem 0 0; }
-.or { margin:2rem 0 .7rem; font-size:.95rem; color:var(--quiet); }
-/* A phone cannot scan itself. */
-@media (hover:none) { .scan { display:none; } }
+/* The download page. Shared colours and the footer come from /styles.css.
+   One column on a phone: words, badge, pictures, browser puzzle. */
+.get { --small:#56655c; width:min(70rem,calc(100% - 2.5rem)); margin-inline:auto; padding-block:2rem 2.5rem; display:flex; flex-direction:column; justify-content:center; text-align:center; }
+.app-icon { width:96px; height:96px; margin:0 auto 1rem; border-radius:22px; border:1px solid var(--line); box-shadow:0 8px 22px #2d473c14; }
+.get h1 { font-size:2.5rem; letter-spacing:-.03em; }
+.get-copy { margin:.5rem 0 0; font-size:1.125rem; line-height:1.5; color:var(--small); }
+.get-action { margin-top:1.75rem; }
+/* Apple's badge stands alone: its own artwork, with clear space all round. */
+.get .store-link { display:block; width:max-content; margin-inline:auto; padding:0; background:none; border-radius:8px; line-height:0; }
+.store-link img { width:156px; height:52px; max-width:none; }
+.get .store-note { margin:1.25rem auto 0; max-width:22rem; font-size:.875rem; line-height:1.6; color:var(--small); }
+.dot { display:none; }
+.ads { display:block; }
+/* A phone cannot scan itself, and a narrow window has no room for the code. */
+.scan { display:none; }
+
+/* Pictures: a row to swipe, with the next one showing at the edge. */
+.shots { display:flex; gap:.875rem; margin:2rem -1.25rem 0; padding:.25rem 1.25rem 1.75rem; overflow-x:auto; scroll-snap-type:x mandatory; scroll-padding-inline:1.25rem; }
+.shots img { flex:none; width:min(66vw,16rem); height:auto; aspect-ratio:4/5; scroll-snap-align:start; border-radius:24px; border:1px solid #cbd7cc; box-shadow:0 8px 22px #2d473c12; }
+.shots:focus-visible { outline:3px solid var(--sage); outline-offset:-3px; border-radius:12px; }
+.more { margin:.25rem 0 0; }
+.get .play-link { min-height:44px; padding:.5rem .25rem; border:0; border-radius:3px; background:none; color:var(--link); font-weight:600; text-decoration:underline; }
+.get .play-link:hover { text-decoration-thickness:2px; }
+
+.site-footer { position:static; }
+.footer-inner { padding-block:.5rem; row-gap:0; }
+.footer-nav { row-gap:0; }
+.footer-nav a { display:inline-flex; align-items:center; min-width:44px; min-height:44px; }
+.credit { width:min(1120px,calc(100% - 3rem)); margin:0 auto; padding-block:0 1.25rem; font-size:.75rem; line-height:1.6; color:#56655c; }
+
+@media (max-width:540px) { .credit { width:calc(100% - 2.5rem); } }
+
+/* Tablet: all three pictures side by side. */
+@media (min-width:40em) {
+  .get { padding-block:3.5rem; }
+  .get h1 { font-size:3rem; }
+  .shots { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; margin:2.75rem 0 0; padding:0; overflow:visible; }
+  .shots img { width:100%; }
+  .more { margin-top:2rem; }
+}
+
+/* Wide screens: words and badge on one side, the app on the other. */
+@media (min-width:60em) {
+  .get { display:grid; grid-template-columns:25.5rem minmax(0,1fr); grid-template-rows:auto auto; grid-template-areas:"intro shots" "more shots"; column-gap:3rem; align-content:center; width:min(70rem,calc(100% - 4rem)); text-align:left; }
+  .intro { grid-area:intro; align-self:end; }
+  .app-icon { margin-inline:0; }
+  .get h1 { font-size:3.5rem; }
+  .get-action { margin-top:2rem; }
+  .get .store-link,.get .store-note { margin-inline:0; }
+  .shots { grid-area:shots; align-self:center; margin:0; padding-bottom:2rem; }
+  /* The middle one sits lower, so the three read as one group. */
+  .shots img { border-radius:18px; }
+  .shots img:nth-child(2) { transform:translateY(2rem); }
+  .more { grid-area:more; align-self:start; margin-top:1.25rem; }
+  .get .play-link { padding-inline:0; }
+}
+@media (min-width:75em) { .get { column-gap:4rem; } }
+/* The code only where there is a mouse, next to the badge. */
+@media (min-width:60em) and (hover:hover) {
+  .get-action { display:flex; align-items:flex-start; justify-content:space-between; gap:1rem; }
+  .scan { display:block; width:148px; text-align:center; }
+  .scan img { width:148px; height:148px; border:1px solid var(--line); border-radius:12px; }
+  .scan p { text-wrap:balance; margin:.5rem 0 0; font-size:.8125rem; line-height:1.5; color:var(--small); }
+}
