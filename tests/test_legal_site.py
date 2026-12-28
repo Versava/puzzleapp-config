@@ -683,7 +683,8 @@ class LegalSiteTests(unittest.TestCase):
             "press/index.html", "press/press.css", "press/daily-pause-app-icon.png",
             "press/images/colour-links-puzzle.png", "press/images/colour-links-solved.png",
             "press/images/number-trail.png", "press/images/star-battle.png",
-            "get/index.html", "get/get.css", "get/get.js", "get/qr.svg",
+            "get/index.html", "get/get.css", "get/get.js", "get/qr.svg", "get/app-store-badge.svg", "get/share.png",
+            "get/icon.webp", "get/number-trail.webp", "get/star-battle.webp", "get/colour-links.webp",
         }
         if (ROOT / "app-ads.txt").is_file():
             expected.add("app-ads.txt")

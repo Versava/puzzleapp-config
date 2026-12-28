@@ -25,7 +25,10 @@ PUBLISHED = {
         "images/colour-links-puzzle.png", "images/colour-links-solved.png",
         "images/number-trail.png", "images/star-battle.png",
     },
-    "get": {"index.html", "get.css", "get.js", "qr.svg"},
+    "get": {
+        "index.html", "get.css", "get.js", "qr.svg", "app-store-badge.svg", "share.png",
+        "icon.webp", "number-trail.webp", "star-battle.webp", "colour-links.webp",
+    },
 }
 
 
@@ -130,7 +133,7 @@ class WebPagesTests(unittest.TestCase):
             name = path.relative_to(self.output).as_posix()
             with self.subTest(file=name):
                 self.assertNotIn(path.suffix, {".dart", ".wasm", ".map", ".ts", ".jsonl", ".gz", ".zip"})
-                if path.suffix != ".png":
+                if path.suffix not in {".png", ".webp"}:
                     self.assertIsNone(COMPILED.search(path.read_text()))
                 if path.suffix == ".js" and name != "versions.js":
                     self.assertTrue(name.startswith("play/") or name == "get/get.js", name)
@@ -210,6 +213,13 @@ class WebPagesTests(unittest.TestCase):
     def test_download_page_offers_the_app_store_and_the_browser_puzzle(self):
         page = Page((self.output / "get/index.html").read_text())
         self.assertEqual([page.links.count(target) for target in (STORE, "/play/")], [1, 1])
+        self.assertEqual(page.resources.count("/get/app-store-badge.svg"), 1)
+
+    def test_download_page_link_preview_is_a_published_picture(self):
+        source = (self.output / "get/index.html").read_text()
+        self.assertIn('<meta property="og:image" content="https://puzzle.versava.net/get/share.png">', source)
+        picture = (self.output / "get/share.png").read_bytes()
+        self.assertEqual((int.from_bytes(picture[16:20], "big"), int.from_bytes(picture[20:24], "big")), (1200, 630))
 
     def test_download_page_sends_only_iphone_and_ipad_to_the_app_store(self):
         script = """
