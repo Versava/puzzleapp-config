@@ -164,3 +164,11 @@ Colour must never be the only sign. Turn animations off for
 
 Few and simple, with British spelling: visible messages of about six words, which
 fit on one line of a phone, one short rule line. The board should explain itself.
+
+## A game's own page
+
+`/play/star-battle/` and seven more: one practice board that stays the same,
+the rules and the first steps. `scripts/build.py` makes each page from
+`play/practice/page.html` and its words in `play/practice/pages.json`. The board
+is `play/<game>/board.json`; it belongs to no date. `practice.js` runs it with the
+same module as the daily puzzle. Never add more boards or a list of them here.
