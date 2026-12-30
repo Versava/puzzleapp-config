@@ -1,4 +1,5 @@
 from html.parser import HTMLParser
+import json
 from pathlib import Path
 import os
 import re
@@ -15,9 +16,13 @@ GAMES = (
     "star-battle", "mini-sudoku", "jigsaw-sudoku", "picture-logic",
     "colour-links", "train-tracks", "number-trail", "light-up",
 )
+GAME_PAGES = {page["slug"]: page for page in json.loads((ROOT / "play/practice/pages.json").read_text())}
+BOARDS = {f"{slug}/board.json" for slug in GAME_PAGES}
+MADE = {f"{slug}/index.html" for slug in GAME_PAGES}  # by scripts/build.py
 PUBLISHED = {
     "play": {
         "index.html", "page.css", "page.js", "kit.js", "offline.js", "play.css", "play.js", "share.png",
+        "practice.js", "practice.css", *BOARDS, *MADE, *(f"{slug}/share.png" for slug in GAME_PAGES),
         *(f"games/{game}.{kind}" for game in GAMES for kind in ("js", "css")),
     },
     "press": {
@@ -32,7 +37,8 @@ PUBLISHED = {
 }
 
 
-# Puzzles come from our server. The public files hold none, and nothing that makes them.
+# Puzzles come from our server. The public files hold one practice board per game,
+# which never was or will be a puzzle of the day, and nothing that makes them.
 COMPILED = re.compile(r"dartProgram|dart2js|\bdart:|WebAssembly|sourceMappingURL", re.I)
 MAKES_PUZZLES = re.compile(r"generat|\bseed|seed\b|shuffl|solver|solutions?For|Math\.random|getRandomValues|crypto\.subtle", re.I)
 LISTS_PUZZLES = re.compile(r"""["'][A-Z]{16,}["']|(?:-?\d+\s*,\s*){15}-?\d+|["']kind["']\s*:""")
@@ -123,7 +129,7 @@ class WebPagesTests(unittest.TestCase):
         for folder, expected in PUBLISHED.items():
             with self.subTest(folder=folder):
                 self.assertEqual(self.files(self.output / folder), expected)
-                for name in expected:
+                for name in expected - (MADE if folder == "play" else set()):
                     self.assertEqual((self.output / folder / name).read_bytes(), (ROOT / folder / name).read_bytes())
 
     def test_no_puzzles_and_nothing_that_makes_them_is_published(self):
@@ -137,7 +143,7 @@ class WebPagesTests(unittest.TestCase):
                     self.assertIsNone(COMPILED.search(path.read_text()))
                 if path.suffix == ".js" and name != "versions.js":
                     self.assertTrue(name.startswith("play/") or name == "get/get.js", name)
-        for name in PUBLISHED["play"] - {"share.png"}:
+        for name in {name for name in PUBLISHED["play"] if not name.endswith("share.png")} - BOARDS:
             with self.subTest(file=f"play/{name}"):
                 self.assertIn(Path(name).suffix, {".html", ".css", ".js"})
                 self.assertEqual(puzzle_leaks(name, (self.output / "play" / name).read_text()), [])
@@ -147,7 +153,58 @@ class WebPagesTests(unittest.TestCase):
                  if path.is_file() and "__pycache__" not in path.parts]
         self.assertEqual([str(path) for path in files if path.suffix in {".dart", ".wasm", ".map", ".jsonl"}], [])
         self.assertEqual({str(path) for path in files if path.parts[0] == "play" and path.suffix not in {".html", ".css", ".js", ".png"}},
-                         {"play/games/README.md"})
+                         {"play/games/README.md", "play/practice/pages.json", *(f"play/{name}" for name in BOARDS)})
+
+    def test_every_game_has_one_practice_board_without_a_date(self):
+        kinds = set()
+        for slug, page in GAME_PAGES.items():
+            with self.subTest(game=slug):
+                source = (self.output / f"play/{slug}/board.json").read_text()
+                board = json.loads(source)
+                self.assertIsInstance(board, dict)
+                self.assertEqual(board["kind"], page["kind"])
+                self.assertLess(len(source), 1_000)
+                self.assertNotRegex(source, FULL_DATE)
+                self.assertFalse({"date", "v", "days", "boards"} & set(board))
+                kinds.add(board["kind"])
+        self.assertEqual({page["file"] for page in GAME_PAGES.values()}, set(GAMES))
+        self.assertEqual(len(kinds), len(GAMES))
+
+    def test_every_game_page_is_short_and_has_its_own_words_and_picture(self):
+        titles, descriptions = set(), set()
+        for slug, page in GAME_PAGES.items():
+            with self.subTest(game=slug):
+                source = (self.output / f"play/{slug}/index.html").read_text()
+                self.assertNotRegex(source, r"\$\w|<!--|@versava")
+                self.assertIn(f'<link rel="canonical" href="https://puzzle.versava.net/play/{slug}/">', source)
+                self.assertIn(f"<h1>{page['name']}</h1>", source)
+                self.assertLessEqual(len(f"{page['title']} | Daily Pause"), 65)
+                self.assertLessEqual(len(page["description"]), 160)
+                self.assertLessEqual(sum(len(line.split()) for line in page["rules"] + page["tips"]), 65)
+                titles.add(page["title"])
+                descriptions.add(page["description"])
+                links = Page(source).links
+                self.assertEqual([links.count(STORE), links.count("/play/")], [1, 1])
+                self.assertEqual({link for link in links if link.startswith("/play/")} - {"/play/"},
+                                 {f"/play/{other}/" for other in GAME_PAGES if other != slug})
+                picture = (self.output / f"play/{slug}/share.png").read_bytes()
+                self.assertEqual((int.from_bytes(picture[16:20], "big"), int.from_bytes(picture[20:24], "big")), (1200, 630))
+                self.assertLess(len(picture), 40_000)
+        self.assertEqual([len(titles), len(descriptions)], [len(GAMES)] * 2)
+        links = Page((self.output / "play/index.html").read_text()).links
+        self.assertEqual([links.count(f"/play/{slug}/") for slug in GAME_PAGES], [1] * len(GAMES))
+
+    def test_search_engines_get_every_public_page_and_nothing_else(self):
+        sitemap = (self.output / "sitemap.xml").read_text()
+        paths = re.findall(r"<loc>https://puzzle\.versava\.net(/[^<]*)</loc>", sitemap)
+        self.assertEqual(sorted(paths), sorted(["/", "/play/", *(f"/play/{slug}/" for slug in GAME_PAGES),
+                                                "/press/", "/support/", "/privacy/", "/terms/"]))
+        for path in paths:
+            with self.subTest(path=path):
+                source = (self.output / path[1:] / "index.html").read_text()
+                self.assertNotIn("noindex", source)
+                self.assertRegex(source, rf'rel="canonical" href="https://puzzle\.versava\.net{path}"')
+        self.assertIn("Sitemap: https://puzzle.versava.net/sitemap.xml", (self.output / "robots.txt").read_text())
 
     def test_the_puzzle_check_notices_what_must_stay_private(self):
         for name, source in {
@@ -171,6 +228,7 @@ class WebPagesTests(unittest.TestCase):
                   "form-action": "'none'", "frame-ancestors": "'none'", "base-uri": "'none'"}
         for path, extra in {
             "/play/": {"script-src": "'self'", "connect-src": "'self'"},
+            "/play/star-battle/": {"script-src": "'self'", "connect-src": "'self'"},
             "/press/": {},
             "/get/": {"script-src": "'self'"},
         }.items():
@@ -192,7 +250,7 @@ class WebPagesTests(unittest.TestCase):
         self.assertNotIn("cache-control", response_headers(self.headers, "/press/"))
 
     def test_pages_use_only_published_local_files_and_nothing_inline(self):
-        for route in ("index.html", "play/index.html", "press/index.html", "get/index.html"):
+        for route in ("index.html", "play/index.html", "press/index.html", "get/index.html", *(f"play/{name}" for name in MADE)):
             page = Page((self.output / route).read_text())
             with self.subTest(route=route):
                 self.assertEqual(page.inline, [])

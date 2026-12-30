@@ -18,6 +18,9 @@ from legal_site import FILES, MAX_LEGAL_INFO_BYTES, MAX_LEGAL_SOURCE_BYTES, load
 from validate_client_release import load as load_client_release
 from validate_client_support import load as load_client_support
 
+GAME_PAGES = ("star-battle", "mini-sudoku", "jigsaw-sudoku", "picture-logic", "colour-links", "train-tracks", "number-trail", "lanterns")
+PUZZLE_PAGES = {"play/index.html", *(f"play/{game}/index.html" for game in GAME_PAGES)}
+
 
 class Page(HTMLParser):
     def __init__(self, source):
@@ -676,6 +679,8 @@ class LegalSiteTests(unittest.TestCase):
             "terms/index.html", "privacy/index.html", "support/index.html", "legal/index.html", "versions/index.html",
             "legal/v1/public.json", "legal/v1/beta.json",
             "play/index.html", "play/page.css", "play/page.js", "play/kit.js", "play/offline.js", "play/play.css", "play/play.js", "play/share.png",
+            "play/practice.js", "play/practice.css", "sitemap.xml", "robots.txt",
+            *(f"play/{game}/{name}" for game in GAME_PAGES for name in ("index.html", "board.json", "share.png")),
             *(f"play/games/{game}.{kind}" for kind in ("js", "css") for game in (
                 "star-battle", "mini-sudoku", "jigsaw-sudoku", "picture-logic",
                 "colour-links", "train-tracks", "number-trail", "light-up",
@@ -1113,8 +1118,8 @@ class LegalSiteTests(unittest.TestCase):
         for path in output.rglob("*.html"):
             page = Page(path.read_text())
             with self.subTest(page=path.relative_to(output)):
-                # Only the puzzle page has buttons. The download page runs one short script.
-                allowed = {"play/index.html": {"script", "button"}, "get/index.html": {"script"}}.get(path.relative_to(output).as_posix(), set())
+                # Only the puzzle pages have buttons. The download page runs one short script.
+                allowed = ({name: {"script", "button"} for name in PUZZLE_PAGES} | {"get/index.html": {"script"}}).get(path.relative_to(output).as_posix(), set())
                 self.assertFalse(set(page.tags) & {"script", "iframe", "form", "input", "button"} - allowed)
                 self.assertFalse(any(name.startswith("on") for name in page.attributes))
                 for target in page.targets:
@@ -1123,7 +1128,7 @@ class LegalSiteTests(unittest.TestCase):
                         self.assertIn(uri.scheme, {"https", "mailto"})
                         if uri.scheme == "https":
                             if uri.netloc != "puzzle.versava.net":
-                                if path.relative_to(output).as_posix() in ("index.html", "play/index.html", "press/index.html", "get/index.html"):
+                                if path.relative_to(output).as_posix() in {"index.html", "press/index.html", "get/index.html", *PUZZLE_PAGES}:
                                     public = load_client_support(self.root / "client-support.json")
                                     self.assertEqual(target, public["ios"]["updateUrl"])
                                 else:

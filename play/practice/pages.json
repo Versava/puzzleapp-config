@@ -1,0 +1,150 @@
+[
+  {
+    "slug": "star-battle",
+    "file": "star-battle",
+    "kind": "starBattle",
+    "name": "Star Battle",
+    "title": "Star Battle Online: Free Puzzle and Rules",
+    "description": "Play a free Star Battle puzzle in your browser. One star in every row, column and colour, and no two may touch. No sign-up.",
+    "rule": "1 star per row, column and colour. No touching.",
+    "rules": [
+      "Put 1 star in every row, column and colour.",
+      "Stars can’t touch, not even at the corners.",
+      "✕ means “no star here”."
+    ],
+    "tips": [
+      "Start with the smallest colour. It has the fewest places for a star.",
+      "Star placed? Cross out its row, its column and every square around it."
+    ]
+  },
+  {
+    "slug": "mini-sudoku",
+    "file": "mini-sudoku",
+    "kind": "miniSudoku",
+    "name": "Mini Sudoku",
+    "title": "Mini Sudoku Online: Free 6×6 Puzzle",
+    "description": "Play a free 6×6 Mini Sudoku in your browser. Numbers 1 to 6, once in every row, column and box. Short enough for a coffee break. No sign-up.",
+    "rule": "No repeats in a row, column or box.",
+    "rules": [
+      "Fill every empty square with a number from 1 to 6.",
+      "No number twice in a row, column or box.",
+      "The dark numbers are fixed."
+    ],
+    "tips": [
+      "Start with the row, column or box that is almost full.",
+      "Pick one number and ask where it can still go in each box."
+    ]
+  },
+  {
+    "slug": "jigsaw-sudoku",
+    "file": "jigsaw-sudoku",
+    "kind": "jigsawSudoku",
+    "name": "Jigsaw Sudoku",
+    "title": "Jigsaw Sudoku Online: Free Irregular Sudoku",
+    "description": "Play a free Jigsaw Sudoku in your browser. Like Sudoku, but crooked colours take the place of the boxes. 6×6, no sign-up.",
+    "rule": "No repeats in a row, column or colour.",
+    "rules": [
+      "Fill every empty square with a number from 1 to 6.",
+      "No number twice in a row, column or colour.",
+      "The dark numbers are fixed."
+    ],
+    "tips": [
+      "Start with the colour that is almost full.",
+      "Then look at the rows and columns that run through it."
+    ],
+    "also": "Also known as irregular Sudoku."
+  },
+  {
+    "slug": "picture-logic",
+    "file": "picture-logic",
+    "kind": "pictureLogic",
+    "name": "Picture Logic",
+    "title": "Nonogram Online: Free Picture Logic Puzzle",
+    "description": "Play a free nonogram in your browser. The numbers tell you which squares to fill, and a small picture appears. No sign-up.",
+    "rule": "Match the numbers. 3 1 = ■■■□■",
+    "rules": [
+      "3 1 means 3 filled squares together, a gap, then 1 more.",
+      "Do this for every row and every column.",
+      "✕ means “not filled”."
+    ],
+    "tips": [
+      "Start with the biggest numbers. A 7 in a row of 7 fills it all.",
+      "Row finished? Cross out its empty squares."
+    ],
+    "also": "Also known as a nonogram."
+  },
+  {
+    "slug": "colour-links",
+    "file": "colour-links",
+    "kind": "colourLinks",
+    "name": "Colour Links",
+    "title": "Connect the Colour Dots: Free Colour Links Puzzle",
+    "description": "Play a free colour connect puzzle in your browser. Join the matching dots, never cross a path and fill every square. No sign-up.",
+    "rule": "Join the matching dots. Fill every square.",
+    "rules": [
+      "Draw a path between the two dots of each colour.",
+      "Paths can’t cross or share a square.",
+      "Fill the whole board."
+    ],
+    "tips": [
+      "Start in the corners and along the edge. There are fewer ways to go.",
+      "An empty corner needs a path that goes in and comes out again."
+    ],
+    "also": "Also known as Numberlink, with colours for the numbers."
+  },
+  {
+    "slug": "train-tracks",
+    "file": "train-tracks",
+    "kind": "trainTracks",
+    "name": "Train Tracks",
+    "title": "Train Tracks Puzzle Online: Play Free",
+    "description": "Play a free Train Tracks puzzle in your browser. Lay one track from station to station. The numbers count the squares with track. No sign-up.",
+    "rule": "Join the stations. Numbers count track squares.",
+    "rules": [
+      "Lay one track from station to station. No branches, no crossings.",
+      "A number says how many squares in that row or column have track.",
+      "✕ means “no track here”."
+    ],
+    "tips": [
+      "Start with a 0 or with a full row. Both are certain.",
+      "Row has all its track? Cross out the rest."
+    ]
+  },
+  {
+    "slug": "number-trail",
+    "file": "number-trail",
+    "kind": "numberTrail",
+    "name": "Number Trail",
+    "title": "Number Trail: Free Number Path Puzzle Online",
+    "description": "Play a free number path puzzle in your browser. Follow the numbers in order with one line and visit every square. No sign-up.",
+    "rule": "Follow 1, 2, 3… Fill every square.",
+    "rules": [
+      "Start at 1 and visit the numbers in order.",
+      "Go through every square once: up, down or sideways.",
+      "Finish at the last number, the one with two rings."
+    ],
+    "tips": [
+      "Look at the corners first. There is only one way through.",
+      "Don’t leave a lonely square behind. You can’t come back for it."
+    ]
+  },
+  {
+    "slug": "lanterns",
+    "file": "light-up",
+    "kind": "lightUp",
+    "name": "Lanterns",
+    "title": "Light Up Puzzle Online: Play Lanterns Free",
+    "description": "Play a free Light Up puzzle in your browser. Place lanterns until every square is lit, but never let two shine on each other. No sign-up.",
+    "rule": "Light it all. Numbers count lanterns beside them.",
+    "rules": [
+      "A lantern lights its row and column, up to the next wall.",
+      "A number says how many lanterns touch that wall. Corners don’t count.",
+      "Two lanterns can’t shine on each other."
+    ],
+    "tips": [
+      "Start with a 4. It needs a lantern on every side.",
+      "Next to a 0, cross out every side."
+    ],
+    "also": "Also known as Light Up or Akari."
+  }
+]

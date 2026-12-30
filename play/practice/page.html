@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="$description">
+  <title>$title | Daily Pause</title>
+  <link rel="canonical" href="https://puzzle.versava.net/play/$slug/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Daily Pause">
+  <meta property="og:url" content="https://puzzle.versava.net/play/$slug/">
+  <meta property="og:title" content="$name">
+  <meta property="og:description" content="$description">
+  <meta property="og:image" content="https://puzzle.versava.net/play/$slug/share.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A $name puzzle">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/brand.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/play/page.css">
+  <link rel="stylesheet" href="/play/games/$file.css">
+  <link rel="stylesheet" href="/play/practice.css">
+  <script type="module" src="/play/practice.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="Daily Pause home"><img src="/brand.svg" width="32" height="32" alt=""><span class="brand-name">Daily Pause</span></a>
+    </div>
+  </header>
+  <main id="main" class="play">
+    <div class="play-layout" data-game="$kind" data-file="$file">
+      <div class="intro">
+        <h1>$name</h1>
+        <p class="rules">$rule</p>
+      </div>
+      <div class="board-area">
+        <div id="board" class="board"><p class="loading">Loading…</p></div>
+        <noscript><p class="problem">Please turn on JavaScript to play here.</p></noscript>
+        <div id="problem" class="problem" role="alert" hidden>
+          <p>The puzzle didn’t load. Please try again.</p>
+          <button id="retry" class="tool" type="button">Try again</button>
+        </div>
+      </div>
+      <div class="below">
+        <div id="controls" class="controls waiting">
+          <div id="message" class="message">
+            <p id="message-text"></p>
+            <button id="apply-hint" class="tool apply" type="button" hidden>Do it</button>
+          </div>
+          <div id="extras"></div>
+          <div class="tools" role="group" aria-label="Puzzle tools">
+            <button id="undo" class="tool" type="button">Undo</button>
+            <button id="clear" class="tool" type="button">Clear</button>
+            <button id="hint" class="tool" type="button">Hint</button>
+          </div>
+        </div>
+        <section id="done" class="done" aria-labelledby="done-title" hidden>
+          <h2 id="done-title" tabindex="-1">Solved!</h2>
+          <button id="again" class="tool" type="button">Play again</button>
+        </section>
+        <p class="today"><a class="today-link" href="/play/">Play today’s puzzle <span aria-hidden="true">→</span></a> <span>A new one every day</span></p>
+        <aside class="app-card" aria-label="The Daily Pause app">
+          <a class="store-link" href="https://apps.apple.com/app/id6817787046">Get the iPhone app <span aria-hidden="true">↗</span></a>
+          <p class="store-note">Free, with ads and in-app purchases</p>
+        </aside>
+      </div>
+      <p id="live" class="visually-hidden" role="status"></p>
+    </div>
+    <div class="learn">
+      <section aria-labelledby="rules-title">
+        <h2 id="rules-title">How to play $name</h2>
+        <ul id="rules-list">$rules</ul>
+      </section>
+      <section aria-labelledby="tips-title">
+        <h2 id="tips-title">Where to start</h2>
+        <ul>$tips</ul>
+      </section>
+    </div>
+    $also
+    <nav class="games" aria-labelledby="games-title">
+      <h2 id="games-title">More free puzzles</h2>
+      <ul>$others</ul>
+    </nav>
+    <p id="keys-help" class="visually-hidden"></p>
+  </main>
+  <footer class="site-footer"><div class="footer-inner"><p>Daily Pause by Versava Limited · © 2026</p><nav class="footer-nav" aria-label="Footer"><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a><a href="/support/">Support</a></nav></div></footer>
+</body>
+</html>
